@@ -458,6 +458,16 @@
       margin-bottom: 12px;
     }
 
+    .footer-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      margin-bottom: 16px;
+    }
+
     footer p,
     footer a {
       color: #9ca3af;
@@ -480,6 +490,20 @@
       text-align: center;
       color: #6b7280;
       font-size: 13px;
+    }
+
+    footer a.copyright-admin {
+      display: inline-block;
+      margin-left: 14px;
+      color: #facc15;
+      font-weight: 800;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    footer a.copyright-admin:hover {
+      color: #facc15;
+      text-decoration: underline;
     }
 
     /* ================= MODALS ================= */
@@ -1254,13 +1278,6 @@
         <a href="#support">Support</a>
         <a href="#blog">Blog</a>
 
-        <a
-          href="admin-login.html"
-          style="color:#facc15;font-weight:800"
-        >
-          🔐 Admin Portal
-        </a>
-
       </nav>
 
 
@@ -1875,6 +1892,12 @@
 
         <div>
 
+          <img
+            src="assets/jaycob-logo.webp"
+            alt="JAY C O B Financial Services Logo"
+            class="footer-logo"
+          >
+
           <h3>JAY C O B</h3>
 
           <p>
@@ -1961,6 +1984,13 @@
 
         © 2026 JAY C O B FINANCIAL SERVICES.
         All rights reserved.
+
+        <a
+          href="admin-login.html"
+          class="copyright-admin"
+        >
+          🔐 Admin Portal
+        </a>
 
       </div>
 
