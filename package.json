@@ -1,11 +1,12 @@
 {
-  "name": "emmanuel-jacob-backend",
+  "name": "emmanueljacob-github-io",
   "version": "1.0.0",
-  "description": "Backend API for Emmanuel Jacob website",
+  "description": "emmanueljacob.github.io static site (the live API lives in the emmanuel-jacob-backend repository)",
   "type": "module",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "check": "node --check server.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",

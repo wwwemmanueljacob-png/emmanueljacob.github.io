@@ -2783,6 +2783,18 @@
 
       if (!response.ok) {
 
+        /*
+          Session is no longer valid server-side:
+          drop the stale token so the next action
+          prompts a fresh login.
+        */
+        if (response.status === 401) {
+
+          clearCustomerSession();
+
+        }
+
+
         throw new Error(
           data?.message ||
           data?.error ||
@@ -3999,16 +4011,41 @@ if (!response.ok) {
                   "registerModal"
                 );
 
-                openModal(
-                  "loginModal"
-                );
+
+                /*
+                  Register already created a real
+                  session server-side, so log the new
+                  customer straight in instead of
+                  discarding the token and asking
+                  them to log in again.
+                */
+                if (
+                  data.session_token &&
+                  data.customer
+                ) {
+
+                  saveCustomerSession(
+                    data.session_token,
+                    data.customer
+                  );
 
 
-                showStatus(
-                  "loginStatus",
-                  "Your account has been created. Please login with your email or phone number.",
-                  "success"
-                );
+                  openDashboard();
+
+                } else {
+
+                  openModal(
+                    "loginModal"
+                  );
+
+
+                  showStatus(
+                    "loginStatus",
+                    "Your account has been created. Please login with your email or phone number.",
+                    "success"
+                  );
+
+                }
 
               },
               1200

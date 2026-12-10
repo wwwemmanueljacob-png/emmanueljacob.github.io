@@ -12064,7 +12064,7 @@ let customer = null;
    CHECK CUSTOMER SESSION
 ===================================================== */
 
-function checkCustomerSession() {
+async function checkCustomerSession() {
 
   const storedCustomer =
     localStorage.getItem(
@@ -12129,6 +12129,56 @@ function checkCustomerSession() {
     return false;
   }
 
+  /*
+    A session in localStorage is only a claim —
+    confirm it against the server so an expired or
+    deactivated session cannot keep rendering a
+    dashboard full of failed API calls.
+  */
+  try {
+
+    const response =
+      await fetch(
+        `${API_BASE_URL}/auth/session`,
+        {
+          headers: {
+            "Authorization":
+              `Bearer ${sessionToken}`
+          }
+        }
+      );
+
+
+    if (!response.ok) {
+
+      localStorage.removeItem(
+        "jaycob_customer_token"
+      );
+
+      localStorage.removeItem(
+        "jaycob_customer_data"
+      );
+
+      window.location.href =
+        "index.html";
+
+      return false;
+
+    }
+
+  } catch (error) {
+
+    /*
+      Network failure: let the dashboard load;
+      individual API calls handle their own errors.
+    */
+    console.error(
+      "Session validation failed:",
+      error
+    );
+
+  }
+
   return true;
 }
 
@@ -12186,6 +12236,29 @@ async function apiRequest(
   }
 
   if (!response.ok) {
+
+    /*
+      A 401 means the session is no longer valid
+      (expired, logged out elsewhere, or account
+      deactivated): clear it and send the customer
+      back to login instead of failing every
+      subsequent call.
+    */
+    if (response.status === 401) {
+
+      localStorage.removeItem(
+        "jaycob_customer_token"
+      );
+
+      localStorage.removeItem(
+        "jaycob_customer_data"
+      );
+
+      window.location.href =
+        "index.html";
+
+    }
+
 
     throw new Error(
       data.message ||
@@ -18032,7 +18105,7 @@ function logoutCustomer() {
 async function startDashboard() {
 
   if (
-    !checkCustomerSession()
+    !(await checkCustomerSession())
   ) {
 
     return;

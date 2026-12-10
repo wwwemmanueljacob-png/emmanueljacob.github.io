@@ -1,3 +1,13 @@
+/*
+  DEPRECATED — these routes are never mounted.
+
+  server.js in this repository does not import this
+  router; it is a leftover from an earlier Supabase
+  integration. The production API lives in the
+  emmanuel-jacob-backend repository. Do not deploy
+  or extend this code — remove it once the backend
+  repository is confirmed as the only API.
+*/
 import express from "express";
 import { createClient } from "@supabase/supabase-js";
 import authRoutes from "./auth.js";

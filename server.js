@@ -1,3 +1,19 @@
+/*
+  =====================================================
+  DEPRECATED — DO NOT DEPLOY
+  =====================================================
+
+  This file is a legacy in-memory demo server that is
+  NOT used in production. The live API is the
+  emmanuel-jacob-backend repository (Supabase-backed),
+  which is what the pages in this repo call at
+  https://emmanueljacobgithubio-production.up.railway.app/api
+
+  Kept only as a reference. Everything here stores data
+  in process memory, so all data is lost on restart.
+  =====================================================
+*/
+
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -16,17 +32,62 @@ const PORT = process.env.PORT || 8080;
 const ADMIN_EMAIL =
   process.env.ADMIN_EMAIL || "admin@jaycobfinancial.com";
 
-const ADMIN_PASSWORD =
-  process.env.ADMIN_PASSWORD || "admin123456";
+/*
+  No default password: a missing ADMIN_PASSWORD
+  generates a random one for this process so the
+  server never falls back to a shared credential.
+*/
+const ADMIN_PASSWORD = (() => {
+  if (process.env.ADMIN_PASSWORD) {
+    return process.env.ADMIN_PASSWORD;
+  }
+
+  const generated = crypto
+    .randomBytes(18)
+    .toString("hex");
+
+  console.warn(
+    "WARNING: ADMIN_PASSWORD is not set. " +
+    `Generated admin password for this process: ${generated}`
+  );
+
+  return generated;
+})();
 
 
 /* =====================================================
    MIDDLEWARE
 ===================================================== */
 
+/*
+  CORS allowlist (was origin: "*", which let any
+  website call the API with a stolen bearer token).
+  Override with CORS_ORIGINS (comma separated).
+*/
+const allowedCorsOrigins = (
+  process.env.CORS_ORIGINS ||
+  [
+    "https://wwwemmanueljacob-png.github.io",
+    "https://emmanueljacob.github.io",
+    "http://localhost:8080"
+  ].join(",")
+)
+  .split(",")
+  .map(origin => origin.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: "*",
+    origin(origin, callback) {
+      if (
+        !origin ||
+        allowedCorsOrigins.includes(origin)
+      ) {
+        return callback(null, true);
+      }
+
+      return callback(null, false);
+    },
     methods: [
       "GET",
       "POST",
@@ -750,14 +811,18 @@ app.post(
       "NEW LOAN APPLICATION REQUEST"
     );
 
+    /*
+      Log only non-sensitive identifiers. The full
+      customer record and request body contain PII
+      and must never be written to application logs.
+    */
     console.log(
-      "Customer:",
-      req.customer
-    );
-
-    console.log(
-      "Request body:",
-      req.body
+      "Loan application for customer:",
+      req.customer?.id,
+      "| amount:",
+      req.body?.amount ??
+        req.body?.loan_amount ??
+        req.body?.loanAmount
     );
 
 
@@ -2230,6 +2295,12 @@ app.listen(
 
     console.log(
       "================================================="
+    );
+
+    console.warn(
+      "DEPRECATED SERVER: this legacy in-memory server " +
+      "is not the production API. See the repository " +
+      "README before deploying it."
     );
 
     console.log(
