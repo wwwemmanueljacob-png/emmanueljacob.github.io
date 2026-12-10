@@ -6,6 +6,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
 
   <title>JAY C O B FINANCIAL SERVICES</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 
   <meta
     name="description"
@@ -1201,7 +1203,7 @@
   <!-- JAY C O B LOADING SCREEN -->
 <div id="loadingScreen">
     <div class="loading-content">
-        <img src="assets/jaycob-logo.png"
+        <img src="assets/jaycob-logo.webp"
              alt="JAY C O B Financial Services Logo"
              class="loading-logo">
 
@@ -1232,7 +1234,7 @@
 
       <a href="#home" class="brand">
 
-        <img src="assets/jaycob-logo.png" alt="JAY C O B Financial Services Logo" class="brand-logo">
+        <img src="assets/jaycob-logo.webp" alt="JAY C O B Financial Services Logo" class="brand-logo">
 
         <div class="brand-text">
           <strong>JAY C O B</strong>
@@ -2985,6 +2987,7 @@
     ====================================================== */
 
     const API_BASE_URL =
+      window.JAYCOB_API_BASE ||
       "https://emmanueljacobgithubio-production.up.railway.app/api";
 
     const CUSTOMER_TOKEN_KEY =
@@ -5184,9 +5187,7 @@ if (!response.ok) {
         customer
       ) {
 
-        console.log(
-          "JAY C O B customer session detected."
-        );
+        /* session detected — nothing to do here */
 
       }
 
@@ -5230,26 +5231,6 @@ if (!response.ok) {
     ====================================================== */
 
     checkCustomerSession();
-
-
-    console.log(
-      "JAY C O B FINANCIAL SERVICES public website loaded."
-    );
-
-
-    console.log(
-      "JAY C O B calculator loaded using MONTHLY INTEREST."
-    );
-
-
-    console.log(
-      "JAY C O B Support Ticket System connected."
-    );
-
-
-    console.log(
-  "JAY C O B Admin Portal: admin-login.html"
-);
 
 </script>
 

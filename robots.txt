@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard.html
+Disallow: /admin-login.html
+
+Sitemap: https://emmanueljacob.github.io/sitemap.xml
