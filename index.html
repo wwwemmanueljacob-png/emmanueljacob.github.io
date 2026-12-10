@@ -888,6 +888,311 @@
 }
     
   
+    /* ================= LIVE BLOG ================= */
+
+    .blog-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #111827;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .blog-live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      position: relative;
+    }
+
+    .blog-live-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid #ef4444;
+      animation: livePing 1.2s ease-out infinite;
+    }
+
+    @keyframes livePing {
+      from {
+        transform: scale(.6);
+        opacity: 1;
+      }
+
+      to {
+        transform: scale(1.8);
+        opacity: 0;
+      }
+    }
+
+    .blog-ticker {
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+      background: #07111f;
+      border-radius: 12px;
+      margin-bottom: 40px;
+      padding-left: 72px;
+      position: relative;
+    }
+
+    .blog-ticker::before {
+      content: "LIVE";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      z-index: 1;
+    }
+
+    .blog-ticker-track {
+      display: inline-flex;
+      gap: 48px;
+      white-space: nowrap;
+      padding: 12px 0;
+      color: #e5e7eb;
+      font-size: 13px;
+      animation: blogTickerScroll 32s linear infinite;
+      will-change: transform;
+    }
+
+    .blog-ticker:hover .blog-ticker-track {
+      animation-play-state: paused;
+    }
+
+    .blog-ticker-item {
+      color: #e5e7eb;
+    }
+
+    .blog-ticker-item::before {
+      content: "●";
+      color: #facc15;
+      margin-right: 10px;
+      font-size: 9px;
+      vertical-align: 2px;
+    }
+
+    @keyframes blogTickerScroll {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      perspective: 1200px;
+    }
+
+    .blog-card {
+      background: white;
+      border-radius: 18px;
+      padding: 25px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, .05);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transition:
+        opacity .6s ease var(--blog-delay, 0s),
+        transform .6s ease var(--blog-delay, 0s),
+        box-shadow .35s ease,
+        border-color .35s ease;
+    }
+
+    /* ---- entrance states: one different animation per card ---- */
+
+    .blog-card.a-fade-up {
+      transform: translateY(30px);
+    }
+
+    .blog-card.a-slide-left {
+      transform: translateX(-40px);
+    }
+
+    .blog-card.a-slide-right {
+      transform: translateX(40px);
+    }
+
+    .blog-card.a-zoom-in {
+      transform: scale(.85);
+    }
+
+    .blog-card.a-flip-up {
+      transform: rotateX(-50deg);
+      transform-origin: center bottom;
+    }
+
+    .blog-card.a-bounce-in {
+      transform: translateY(36px) scale(.92);
+    }
+
+    .blog-card.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    .blog-card.a-bounce-in.is-visible {
+      transition-timing-function: cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    .blog-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, .12);
+      border-color: #facc15;
+      transition-delay: 0s;
+    }
+
+    .blog-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .blog-chip {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .blog-time {
+      color: #9ca3af;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .blog-card h3 {
+      font-size: 19px;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .blog-excerpt {
+      color: #6b7280;
+      font-size: 14px;
+      flex: 1;
+    }
+
+    .blog-full {
+      display: none;
+      color: #374151;
+      font-size: 14px;
+      border-top: 1px dashed #e5e7eb;
+      margin-top: 14px;
+      padding-top: 14px;
+      flex: 1;
+    }
+
+    .blog-card.open .blog-excerpt {
+      display: none;
+    }
+
+    .blog-card.open .blog-full {
+      display: block;
+      animation: blogReveal .45s ease both;
+    }
+
+    .blog-full p + p {
+      margin-top: 10px;
+    }
+
+    @keyframes blogReveal {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .blog-more {
+      margin-top: 16px;
+      background: none;
+      border: none;
+      color: #b45309;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+
+    .blog-more span {
+      display: inline-block;
+      transition: transform .3s ease;
+    }
+
+    .blog-card.open .blog-more span {
+      transform: rotate(180deg);
+    }
+
+    .blog-more:hover {
+      text-decoration: underline;
+    }
+
+    @media(max-width: 900px) {
+      .blog-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(max-width: 600px) {
+      .blog-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .blog-ticker {
+        padding-left: 64px;
+      }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+      .blog-card {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      .blog-ticker-track,
+      .blog-live-dot::after,
+      .blog-card.open .blog-full {
+        animation: none;
+      }
+    }
+
   </style>
 </head>
 
@@ -945,6 +1250,7 @@
         <a href="#calculator">Calculator</a>
         <a href="#about">About</a>
         <a href="#support">Support</a>
+        <a href="#blog">Blog</a>
 
         <a
           href="admin-login.html"
@@ -1502,6 +1808,52 @@
           Contact Support
         </button>
 
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       LIVE BLOG
+  ====================================================== -->
+
+  <section id="blog">
+
+    <div class="container">
+
+      <div class="section-title">
+
+        <div class="blog-live">
+          <span class="blog-live-dot"></span>
+          LIVE BLOG
+        </div>
+
+        <h2>Insights &amp; Updates</h2>
+
+        <p>
+          Fresh tips, product news and guides from
+          JAY C O B — updating live.
+        </p>
+
+      </div>
+
+      <div
+        class="blog-ticker"
+        aria-label="Latest blog headlines"
+      >
+        <div
+          class="blog-ticker-track"
+          id="blogTicker"
+        ></div>
+      </div>
+
+      <div class="blog-grid" id="blogGrid">
+        <!--
+          Cards are rendered by the LIVE BLOG script
+          at the bottom of this file.
+        -->
       </div>
 
     </div>
@@ -4919,5 +5271,303 @@ if (!response.ok) {
   });
 </script>
 
+<script>
+/* =====================================================
+   LIVE BLOG
+   -----------------------------------------------------
+   ✏️ EDIT POSTS HERE: add, change or remove entries in
+   the BLOG_POSTS array below (newest first). Each post:
+
+     category    – chip label ("TIPS", "NEWS", "GUIDE")
+     title       – headline (also feeds the LIVE ticker)
+     excerpt     – short summary on the card
+     content     – array of paragraphs for "Read more"
+     author      – byline
+     publishedAt – ISO date/time; drives "X ago" labels
+     animation   – entrance style: fade-up, slide-left,
+                   slide-right, zoom-in, flip-up,
+                   bounce-in (omit to cycle automatically)
+===================================================== */
+
+const BLOG_POSTS = [
+  {
+    category: "NEWS",
+    title: "Mobile Money Repayments Are Now Live",
+    excerpt:
+      "Repay your loan straight from Airtel Money or TNM M-Pesa — no branch visit needed.",
+    content: [
+      "Repayments can now be made directly from your mobile money wallet. Link your number once in the dashboard and every due installment becomes one tap away.",
+      "You will receive an SMS confirmation the moment a payment lands, and your updated balance appears in your dashboard immediately."
+    ],
+    author: "JAY C O B Team",
+    publishedAt: "2026-12-10T08:30:00+02:00",
+    animation: "fade-up"
+  },
+  {
+    category: "TIPS",
+    title: "5 Documents That Speed Up Loan Approval",
+    excerpt:
+      "Having these ready before you apply can cut your approval time from days to hours.",
+    content: [
+      "1. A valid National ID or passport. 2. Proof of residence (utility bill or letter from a chief). 3. Recent payslip or business income records. 4. One active phone number in your name. 5. Your bank or mobile money statement.",
+      "Complete KYC upload with all five and our team can assess your application in a single pass — no back-and-forth."
+    ],
+    author: "JAY C O B Team",
+    publishedAt: "2026-12-10T07:00:00+02:00",
+    animation: "slide-left"
+  },
+  {
+    category: "GUIDE",
+    title: "KYC Verification in Three Simple Steps",
+    excerpt:
+      "From photo upload to approval — what happens to your documents and how long it takes.",
+    content: [
+      "Step 1: open your dashboard and choose Account Verification. Step 2: photograph the front and back of your ID and a selfie. Step 3: submit and track the status live in your dashboard.",
+      "Documents are encrypted on upload and reviewed only by our compliance team. Most verifications complete within one business day."
+    ],
+    author: "JAY C O B Team",
+    publishedAt: "2026-12-08T10:00:00+02:00",
+    animation: "slide-right"
+  },
+  {
+    category: "PRODUCT",
+    title: "Savings Challenge: Grow MWK 50,000 in 6 Months",
+    excerpt:
+      "A structured savings plan with reminders, milestones and a completion badge in your dashboard.",
+    content: [
+      "Deposit roughly MWK 8,350 each month for six months and watch your goal complete itself. Your dashboard tracks progress and nudges you before each milestone.",
+      "Join the challenge from the Savings tab — there is no fee, and you can pause any month without penalties."
+    ],
+    author: "JAY C O B Team",
+    publishedAt: "2026-12-05T09:00:00+02:00",
+    animation: "zoom-in"
+  },
+  {
+    category: "TIPS",
+    title: "Build an Emergency Fund on an Uneven Income",
+    excerpt:
+      "Freelancer or small-business owner? A laddered savings approach keeps cash flow smooth.",
+    content: [
+      "Split every payment the moment it arrives: 60% for living costs, 30% for the business, 10% straight into savings. On fat months the savings slice grows; on thin months it protects you.",
+      "Start with a two-week buffer, then stretch it to one month, then two. Small, automatic transfers beat one heroic deposit you cannot repeat."
+    ],
+    author: "JAY C O B Team",
+    publishedAt: "2026-12-02T14:00:00+02:00",
+    animation: "flip-up"
+  },
+  {
+    category: "NEWS",
+    title: "Extended Support Hours This Festive Season",
+    excerpt:
+      "Chat and phone support now run until 20:00 on weekdays through the holiday period.",
+    content: [
+      "From 15 December to 10 January, our support team is available08:00–20:00 Monday to Friday and09:00–14:00 on Saturdays.",
+      "Urgent account issues (lost phone, blocked access) are handled around the clock — use Account Recovery on the login page."
+    ],
+    author: "JAY C O B Team",
+    publishedAt: "2026-11-20T11:00:00+02:00",
+    animation: "bounce-in"
+  }
+];
+
+
+(function () {
+
+  const grid = document.getElementById("blogGrid");
+  const ticker = document.getElementById("blogTicker");
+
+  if (!grid) {
+    return;
+  }
+
+  const FALLBACK_ANIMATIONS = [
+    "fade-up",
+    "slide-left",
+    "slide-right",
+    "zoom-in",
+    "flip-up",
+    "bounce-in"
+  ];
+
+
+  function esc(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+
+  function timeAgo(iso) {
+
+    const then = new Date(iso).getTime();
+
+    if (Number.isNaN(then)) {
+      return "";
+    }
+
+    const seconds = Math.max(
+      0,
+      Math.floor((Date.now() - then) / 1000)
+    );
+
+    if (seconds < 60) {
+      return "just now";
+    }
+
+    const minutes = Math.floor(seconds / 60);
+
+    if (minutes < 60) {
+      return minutes + " min ago";
+    }
+
+    const hours = Math.floor(minutes / 60);
+
+    if (hours < 24) {
+      return hours + (hours === 1 ? " hour ago" : " hours ago");
+    }
+
+    const days = Math.floor(hours / 24);
+
+    if (days < 7) {
+      return days + (days === 1 ? " day ago" : " days ago");
+    }
+
+    return new Date(iso).toLocaleDateString(
+      "en-GB",
+      {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      }
+    );
+
+  }
+
+
+  const posts = Array.isArray(BLOG_POSTS)
+    ? BLOG_POSTS
+    : [];
+
+
+  /* ---- render cards: each gets its own animation ---- */
+
+  grid.innerHTML = posts.map(function (post, index) {
+
+    const animation =
+      post.animation ||
+      FALLBACK_ANIMATIONS[index % FALLBACK_ANIMATIONS.length];
+
+    const content = (post.content || [])
+      .map(function (paragraph) {
+        return "<p>" + esc(paragraph) + "</p>";
+      })
+      .join("");
+
+    return [
+      '<article class="blog-card a-' + esc(animation) + '"',
+      ' style="--blog-delay:' + ((index % 3) * 0.12) + 's">',
+      '  <div class="blog-card-top">',
+      '    <span class="blog-chip">' +
+        esc(post.category || "UPDATE") + "</span>",
+      '    <span class="blog-time">' +
+        esc(timeAgo(post.publishedAt)) + "</span>",
+      "  </div>",
+      "  <h3>" + esc(post.title) + "</h3>",
+      '  <p class="blog-excerpt">' +
+        esc(post.excerpt || "") + "</p>",
+      '  <div class="blog-full">' + content + "</div>",
+      '  <button type="button" class="blog-more"',
+      '          aria-expanded="false">',
+      '    Read more <span>&#9662;</span>',
+      "  </button>",
+      "</article>"
+    ].join("\n");
+
+  }).join("");
+
+
+  /* ---- expand / collapse ---- */
+
+  grid.addEventListener("click", function (event) {
+
+    const button = event.target.closest(".blog-more");
+
+    if (!button) {
+      return;
+    }
+
+    const card = button.closest(".blog-card");
+    const open = card.classList.toggle("open");
+
+    button.setAttribute(
+      "aria-expanded",
+      open ? "true" : "false"
+    );
+
+    button.innerHTML = open
+      ? "Show less <span>&#9652;</span>"
+      : "Read more <span>&#9662;</span>";
+
+  });
+
+
+  /* ---- reveal on scroll (staggered, per-card animation) ---- */
+
+  const cards = grid.querySelectorAll(".blog-card");
+
+  if ("IntersectionObserver" in window) {
+
+    const observer = new IntersectionObserver(
+      function (entries) {
+
+        entries.forEach(function (entry) {
+
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+
+        });
+
+      },
+      { threshold: 0.15 }
+    );
+
+    cards.forEach(function (card) {
+      observer.observe(card);
+    });
+
+  } else {
+
+    cards.forEach(function (card) {
+      card.classList.add("is-visible");
+    });
+
+  }
+
+
+  /* ---- LIVE ticker: headlines, duplicated for a seamless loop ---- */
+
+  if (ticker && posts.length) {
+
+    const line = posts
+      .map(function (post) {
+        return (
+          '<span class="blog-ticker-item">' +
+          esc(post.title || "") +
+          "</span>"
+        );
+      })
+      .join("");
+
+    ticker.innerHTML = line + line;
+
+  }
+
+})();
+</script>
+
 </body>
-</html>>
+</html>
