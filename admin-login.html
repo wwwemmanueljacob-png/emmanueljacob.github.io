@@ -292,6 +292,32 @@ textarea:focus-visible{
     margin:0 0 4px;
 }
 
+/* Black system-style header band on the login card */
+.login-card-header{
+    margin:-38px -32px 6px;
+    padding:30px 32px 24px;
+    background:#07111f;
+}
+
+.login-card-header h1{
+    color:#ffffff;
+}
+
+.login-card-header .login-subtitle{
+    color:#facc15;
+}
+
+.login-card-header .brand-logo-img{
+    margin:0 auto 12px;
+}
+
+@media(max-width:640px){
+    .login-card-header{
+        margin:-30px -20px 6px;
+        padding:26px 20px 22px;
+    }
+}
+
 .login-subtitle{
     color:#64748b;
 
@@ -5155,16 +5181,20 @@ textarea:focus{
 
     <div class="login-card">
 
-        <img
+        <div class="login-card-header">
+
+            <img
     src="assets/jaycob-logo.webp"
     alt="JAY C O B Financial Services"
     class="brand-logo-img"
 >
 
-        <h1>JAY C O B</h1>
+            <h1>JAY C O B</h1>
 
-        <div class="login-subtitle">
-            FINANCIAL SERVICES
+            <div class="login-subtitle">
+                FINANCIAL SERVICES
+            </div>
+
         </div>
 
         <span class="admin-badge">
