@@ -83,12 +83,11 @@
     .brand-logo {
       width: 44px;
       height: 44px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(135deg, #facc15, #f59e0b);
-      color: #07111f;
-      font-weight: 900;
+      border-radius: 10px;
+      display: block;
+      object-fit: contain;
+      background: #07111f;
+      flex-shrink: 0;
     }
 
     .brand-text {
@@ -472,11 +471,11 @@
     .footer-logo {
       width: 48px;
       height: 48px;
-      border-radius: 50%;
-      object-fit: cover;
+      border-radius: 10px;
+      object-fit: contain;
       display: block;
       flex-shrink: 0;
-      background: linear-gradient(135deg, #facc15, #f59e0b);
+      background: #07111f;
     }
 
     footer p,
@@ -565,8 +564,9 @@
     .modal-header-logo {
       width: 46px;
       height: 46px;
-      border-radius: 50%;
-      object-fit: cover;
+      border-radius: 9px;
+      object-fit: contain;
+      background: #07111f;
       display: block;
       flex-shrink: 0;
       margin: 0;
