@@ -10296,7 +10296,6 @@ body {
       #071a2b 45%,
       #04121f 100%
     ) !important;
-  color: #dbe6f4;
 }
 
 .main,
@@ -10347,6 +10346,106 @@ body {
   border: 0 !important;
   box-shadow:
     0 12px 32px rgba(0, 0, 0, 0.30) !important;
+}
+</style>
+<style>
+/* =====================================================
+   TEXT COLOUR INSIDE LIGHT SURFACES
+   The navy page canvas must never bleed a light text colour
+   into white cards, forms or modals — repayment flow included.
+===================================================== */
+
+.modal,
+.modal-box,
+.modal-body,
+.modal-header,
+.modal-content,
+.modal-section,
+.dashboard-section,
+.section,
+.card {
+  color: #172033;
+}
+
+.modal-body p,
+.modal-body span,
+.modal-body label,
+.modal-body div,
+.modal-body strong,
+.modal-body small,
+.modal-body h1,
+.modal-body h2,
+.modal-body h3,
+.modal-body h4 {
+  color: #172033;
+}
+
+.modal-body strong {
+  color: #07111f;
+}
+
+.modal-header,
+.modal-header h1,
+.modal-header h2,
+.modal-header h3,
+.modal-header .brand-name,
+.modal-header .modal-title {
+  color: #ffffff;
+}
+
+.modal-header .brand-subtitle,
+.modal-header small {
+  color: #facc15;
+}
+
+/* form fields keep dark, fully opaque text */
+.modal input,
+.modal select,
+.modal textarea,
+.modal-body input,
+.modal-body select,
+.modal-body textarea {
+  color: #172033 !important;
+  -webkit-text-fill-color: #172033 !important;
+  opacity: 1 !important;
+  background-color: #ffffff;
+}
+
+.modal input::placeholder,
+.modal-body input::placeholder,
+.modal textarea::placeholder {
+  color: #7a8899 !important;
+  -webkit-text-fill-color: #7a8899 !important;
+  opacity: 1 !important;
+}
+
+.modal select option {
+  color: #172033;
+  background: #ffffff;
+}
+
+/* cancel / secondary buttons keep their own dark treatment */
+.modal .cancel-btn,
+.modal .secondary-btn,
+.modal button.secondary {
+  color: #ffffff;
+}
+
+/* helper + status text in the repayment flow */
+#loanRepaymentInfo,
+#loanRepaymentMessage,
+#loanRepaymentInfo p,
+#loanRepaymentInfo strong,
+#loanRepaymentMessage p {
+  color: #172033;
+}
+
+#loanRepaymentMessage.success {
+  color: #15803d;
+}
+
+#loanRepaymentMessage.error {
+  color: #b91c1c;
 }
 </style>
 </head>
