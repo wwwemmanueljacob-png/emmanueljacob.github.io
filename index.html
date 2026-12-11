@@ -458,14 +458,25 @@
       margin-bottom: 12px;
     }
 
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .footer-brand h3 {
+      margin: 0;
+    }
+
     .footer-logo {
-      width: 56px;
-      height: 56px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       object-fit: cover;
       display: block;
+      flex-shrink: 0;
       background: linear-gradient(135deg, #facc15, #f59e0b);
-      margin-bottom: 16px;
     }
 
     footer p,
@@ -536,19 +547,33 @@
 
     .modal-header {
       margin: -28px -28px 18px;
-      padding: 20px 28px 18px;
+      padding: 16px 28px;
       background: #07111f;
       border-radius: 20px 20px 0 0;
       text-align: center;
     }
 
+    /* logo sits beside the platform name, never above it */
+    .modal-header-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: left;
+    }
+
     .modal-header-logo {
-      width: 56px;
-      height: 56px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       object-fit: cover;
       display: block;
-      margin: 0 auto 10px;
+      flex-shrink: 0;
+      margin: 0;
+    }
+
+    .modal-header-text {
+      text-align: left;
     }
 
     .modal-header-text strong {
@@ -866,6 +891,25 @@
       .brand-text span {
         font-size: 9px;
       }
+
+      /* brand rows stay side-by-side but tighten up on small screens */
+      .modal-header-brand {
+        gap: 10px;
+      }
+
+      .modal-header-logo {
+        width: 40px;
+        height: 40px;
+      }
+
+      .footer-brand {
+        gap: 10px;
+      }
+
+      .footer-logo {
+        width: 44px;
+        height: 44px;
+      }
     }
     .brand-logo {
     width: 58px;
@@ -897,15 +941,25 @@
   animation: loadingFadeIn 1s ease-out;
 }
 
+.loading-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.loading-brand-text {
+  text-align: left;
+}
+
 .loading-logo {
-  width: 130px;
-  height: 130px;
+  width: 92px;
+  height: 92px;
   object-fit: contain;
+  flex-shrink: 0;
   animation: logoPulse 2s ease-in-out infinite;
 }
 
 .loading-brand {
-  margin-top: 18px;
   font-size: 28px;
   font-weight: 900;
   letter-spacing: 5px;
@@ -1381,7 +1435,50 @@
       display: block;
     }
 
-  </style>
+  
+/* =====================================================
+   BRAND ROW — LOGO BESIDE THE PLATFORM NAME (small screens)
+===================================================== */
+
+@media(max-width:600px) {
+  .loading-brand-row {
+    gap: 12px;
+  }
+
+  .loading-logo {
+    width: 64px;
+    height: 64px;
+  }
+
+  .loading-brand {
+    font-size: 21px;
+    letter-spacing: 3px;
+  }
+
+  .loading-subtitle {
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+
+  .modal-header-brand {
+    gap: 10px;
+  }
+
+  .modal-header-logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .footer-brand {
+    gap: 10px;
+  }
+
+  .footer-logo {
+    width: 44px;
+    height: 44px;
+  }
+}
+</style>
 </head>
 
 <body>
@@ -1389,16 +1486,24 @@
   <!-- JAY C O B LOADING SCREEN -->
 <div id="loadingScreen">
     <div class="loading-content">
-        <img src="assets/jaycob-logo.webp"
-             alt="JAY C O B Financial Services Logo"
-             class="loading-logo">
+        <div class="loading-brand-row">
 
-        <div class="loading-brand">
-            JAY C O B
-        </div>
+            <img src="assets/jaycob-logo.webp"
+                 alt="JAY C O B Financial Services Logo"
+                 class="loading-logo">
 
-        <div class="loading-subtitle">
-            FINANCIAL SERVICES
+            <div class="loading-brand-text">
+
+                <div class="loading-brand">
+                    JAY C O B
+                </div>
+
+                <div class="loading-subtitle">
+                    FINANCIAL SERVICES
+                </div>
+
+            </div>
+
         </div>
 
         <div class="loading-spinner"></div>
@@ -2054,13 +2159,17 @@
 
         <div>
 
-          <img
-            src="assets/jaycob-logo.webp"
-            alt="JAY C O B Financial Services Logo"
-            class="footer-logo"
-          >
+          <div class="footer-brand">
 
-          <h3>JAY C O B</h3>
+            <img
+              src="assets/jaycob-logo.webp"
+              alt="JAY C O B Financial Services Logo"
+              class="footer-logo"
+            >
+
+            <h3>JAY C O B</h3>
+
+          </div>
 
           <p>
             JAY C O B FINANCIAL SERVICES.
@@ -2180,14 +2289,16 @@
       </button>
 
       <div class="modal-header">
-        <img
-          src="assets/jaycob-logo.webp"
-          alt="JAY C O B Financial Services"
-          class="modal-header-logo"
-        >
-        <div class="modal-header-text">
-          <strong>JAY C O B</strong>
-          <span>FINANCIAL SERVICES</span>
+        <div class="modal-header-brand">
+          <img
+            src="assets/jaycob-logo.webp"
+            alt="JAY C O B Financial Services"
+            class="modal-header-logo"
+          >
+          <div class="modal-header-text">
+            <strong>JAY C O B</strong>
+            <span>FINANCIAL SERVICES</span>
+          </div>
         </div>
       </div>
 
@@ -2239,14 +2350,16 @@
       </button>
 
       <div class="modal-header">
-        <img
-          src="assets/jaycob-logo.webp"
-          alt="JAY C O B Financial Services"
-          class="modal-header-logo"
-        >
-        <div class="modal-header-text">
-          <strong>JAY C O B</strong>
-          <span>FINANCIAL SERVICES</span>
+        <div class="modal-header-brand">
+          <img
+            src="assets/jaycob-logo.webp"
+            alt="JAY C O B Financial Services"
+            class="modal-header-logo"
+          >
+          <div class="modal-header-text">
+            <strong>JAY C O B</strong>
+            <span>FINANCIAL SERVICES</span>
+          </div>
         </div>
       </div>
 
@@ -2369,14 +2482,16 @@
       </button>
 
       <div class="modal-header">
-        <img
-          src="assets/jaycob-logo.webp"
-          alt="JAY C O B Financial Services"
-          class="modal-header-logo"
-        >
-        <div class="modal-header-text">
-          <strong>JAY C O B</strong>
-          <span>FINANCIAL SERVICES</span>
+        <div class="modal-header-brand">
+          <img
+            src="assets/jaycob-logo.webp"
+            alt="JAY C O B Financial Services"
+            class="modal-header-logo"
+          >
+          <div class="modal-header-text">
+            <strong>JAY C O B</strong>
+            <span>FINANCIAL SERVICES</span>
+          </div>
         </div>
       </div>
 
@@ -2735,14 +2850,16 @@
       </button>
 
       <div class="modal-header">
-        <img
-          src="assets/jaycob-logo.webp"
-          alt="JAY C O B Financial Services"
-          class="modal-header-logo"
-        >
-        <div class="modal-header-text">
-          <strong>JAY C O B</strong>
-          <span>FINANCIAL SERVICES</span>
+        <div class="modal-header-brand">
+          <img
+            src="assets/jaycob-logo.webp"
+            alt="JAY C O B Financial Services"
+            class="modal-header-logo"
+          >
+          <div class="modal-header-text">
+            <strong>JAY C O B</strong>
+            <span>FINANCIAL SERVICES</span>
+          </div>
         </div>
       </div>
 
@@ -2858,14 +2975,16 @@
       </button>
 
       <div class="modal-header">
-        <img
-          src="assets/jaycob-logo.webp"
-          alt="JAY C O B Financial Services"
-          class="modal-header-logo"
-        >
-        <div class="modal-header-text">
-          <strong>JAY C O B</strong>
-          <span>FINANCIAL SERVICES</span>
+        <div class="modal-header-brand">
+          <img
+            src="assets/jaycob-logo.webp"
+            alt="JAY C O B Financial Services"
+            class="modal-header-logo"
+          >
+          <div class="modal-header-text">
+            <strong>JAY C O B</strong>
+            <span>FINANCIAL SERVICES</span>
+          </div>
         </div>
       </div>
 
@@ -2995,14 +3114,16 @@
       </button>
 
       <div class="modal-header">
-        <img
-          src="assets/jaycob-logo.webp"
-          alt="JAY C O B Financial Services"
-          class="modal-header-logo"
-        >
-        <div class="modal-header-text">
-          <strong>JAY C O B</strong>
-          <span>FINANCIAL SERVICES</span>
+        <div class="modal-header-brand">
+          <img
+            src="assets/jaycob-logo.webp"
+            alt="JAY C O B Financial Services"
+            class="modal-header-logo"
+          >
+          <div class="modal-header-text">
+            <strong>JAY C O B</strong>
+            <span>FINANCIAL SERVICES</span>
+          </div>
         </div>
       </div>
 
@@ -3078,14 +3199,16 @@
       </button>
 
       <div class="modal-header">
-        <img
-          src="assets/jaycob-logo.webp"
-          alt="JAY C O B Financial Services"
-          class="modal-header-logo"
-        >
-        <div class="modal-header-text">
-          <strong>JAY C O B</strong>
-          <span>FINANCIAL SERVICES</span>
+        <div class="modal-header-brand">
+          <img
+            src="assets/jaycob-logo.webp"
+            alt="JAY C O B Financial Services"
+            class="modal-header-logo"
+          >
+          <div class="modal-header-text">
+            <strong>JAY C O B</strong>
+            <span>FINANCIAL SERVICES</span>
+          </div>
         </div>
       </div>
 
