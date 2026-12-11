@@ -10279,6 +10279,60 @@ textarea:focus-visible {
 }
 
   </style>
+
+<style>
+/* =====================================================
+   NAVY BLUE DASHBOARD BACKGROUND
+   Page-level surface colour only. Cards, text, tables and
+   the gold accents are left alone so contrast holds.
+===================================================== */
+
+html,
+body {
+  background:
+    linear-gradient(
+      160deg,
+      #0a2136 0%,
+      #071a2b 45%,
+      #04121f 100%
+    ) !important;
+  color: #dbe6f4;
+}
+
+.main,
+.dashboard-main {
+  background:
+    radial-gradient(
+      1100px 640px at 15% -10%,
+      rgba(37, 99, 235, 0.20) 0%,
+      rgba(37, 99, 235, 0) 62%
+    ),
+    radial-gradient(
+      900px 520px at 95% 0%,
+      rgba(250, 204, 21, 0.10) 0%,
+      rgba(250, 204, 21, 0) 60%
+    ),
+    linear-gradient(
+      160deg,
+      #0a2136 0%,
+      #071a2b 45%,
+      #04121f 100%
+    ) !important;
+
+  min-height: 100vh;
+}
+
+/* headings that sit straight on the navy */
+.welcome h1,
+.welcome h2,
+.welcome p {
+  color: #f8fafc;
+}
+
+.welcome p {
+  color: #9fb3c8;
+}
+</style>
 </head>
 
 <body>

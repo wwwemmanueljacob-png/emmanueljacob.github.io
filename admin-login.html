@@ -6236,6 +6236,45 @@ textarea:focus{
 
 }
 </style>
+
+<style>
+/* =====================================================
+   NAVY BLUE ADMIN DASHBOARD BACKGROUND
+   Applies to the signed-in admin shell only — the login
+   card keeps its own light treatment.
+===================================================== */
+
+#adminApp .main {
+  background:
+    radial-gradient(
+      1100px 620px at 12% -8%,
+      rgba(37, 99, 235, 0.20) 0%,
+      rgba(37, 99, 235, 0) 62%
+    ),
+    radial-gradient(
+      900px 500px at 96% 0%,
+      rgba(250, 204, 21, 0.09) 0%,
+      rgba(250, 204, 21, 0) 60%
+    ),
+    linear-gradient(
+      160deg,
+      #0a2136 0%,
+      #071a2b 45%,
+      #04121f 100%
+    ) !important;
+
+  min-height: calc(100vh - 74px);
+}
+
+/* the page canvas behind the shell */
+#adminApp {
+  background: #071a2b;
+}
+
+#adminApp .topbar {
+  background: #ffffff;
+}
+</style>
 </head>
 
 <body>
