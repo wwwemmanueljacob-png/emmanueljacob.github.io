@@ -13688,6 +13688,9 @@ function viewApplication(encodedId) {
             ${
                 String(status).toUpperCase()
                 !== "REJECTED"
+                &&
+                String(status).toUpperCase()
+                !== "APPROVED"
                 ?
                 `
                 <button
@@ -14124,33 +14127,49 @@ async function confirmLoanApproval(){
 
     try{
 
-        await apiRequest(
+        const result =
+            await apiRequest(
 
-            `/admin/applications/${encodeURIComponent(application.id)}/status`,
+                `/admin/applications/${encodeURIComponent(application.id)}/status`,
 
-            {
-                method:"PUT",
+                {
+                    method:"PUT",
 
-                body:JSON.stringify({
+                    body:JSON.stringify({
 
-                    status:"APPROVED",
+                        status:"APPROVED",
 
-                    interest_rate:rate,
+                        interest_rate:rate,
 
-                    rejection_reason:null
+                        rejection_reason:null
 
-                })
+                    })
 
-            }
+                }
 
-        );
+            );
 
 
         closeLoanApprovalModal();
 
 
+        /*
+          Close the application details modal as well:
+          its footer still shows the stale Approve
+          button, so leaving it open allowed the same
+          application to be approved again.
+        */
+        closeModal();
+
+
         showToast(
-            "Loan approved and repayment schedule created successfully."
+
+            result && result.already_approved
+
+                ? "This loan has already been approved."
+
+                : "Loan approved and repayment schedule created successfully."
+
         );
 
 
@@ -14234,6 +14253,29 @@ async function changeApplicationStatus(
                 "Unable to find this loan application.",
                 "error"
             );
+
+            return;
+
+        }
+
+
+        /*
+          Already approved: never reopen the approval
+          page for it — refresh the list instead.
+        */
+        if(
+            String(application.status || "")
+                .trim()
+                .toUpperCase()
+                === "APPROVED"
+        ){
+
+            showToast(
+                "This application has already been approved.",
+                "error"
+            );
+
+            await loadApplications();
 
             return;
 
