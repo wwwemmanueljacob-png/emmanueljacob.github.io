@@ -191,7 +191,7 @@ textarea:focus-visible{
 
     border:
         1px solid
-        rgba(250,204,21,.25);
+        #facc15;
 
     border-radius:18px;
 
@@ -5168,7 +5168,124 @@ textarea:focus{
 
 }
 
-</style>
+
+/* =========================================================
+   SYSTEM BORDERS — cards, panels, tables, fields
+   ========================================================= */
+
+.card,
+.module-card,
+.table-wrap,
+.modal-box,
+.detail-item,
+.stat-card,
+.summary-list,
+.toolbar,
+.section,
+.report-section,
+.empty {
+    border: 1px solid #facc15;
+}
+
+/* the login message is empty until it carries text */
+.login-message {
+    border: 1px solid #facc15;
+    border-radius: 10px;
+    padding: 0;
+}
+
+.login-message:empty {
+    border: 0;
+    padding: 0;
+}
+
+.login-message.error {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #b91c1c;
+    padding: 10px 12px;
+}
+
+.login-message.success {
+    background: #f0fdf4;
+    border-color: #22c55e;
+    color: #15803d;
+    padding: 10px 12px;
+}
+
+/* tiles carry the same gold edge as the rest of the system */
+.card,
+.module-card,
+.stat-card {
+    border-color: #facc15;
+}
+
+/* keep the gold accents these elements already carry */
+.stat-card {
+    border-top: 4px solid #facc15;
+}
+
+.detail-item {
+    border-left: 3px solid #facc15;
+}
+
+.modal-box {
+    border-top: 4px solid #facc15;
+}
+
+.card-header {
+    border-bottom: 1px solid rgba(250, 204, 21, .55);
+}
+
+.toolbar {
+    padding: 12px;
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.empty {
+    border-radius: 12px;
+    background: #fffdf4 !important;
+}
+
+/* hover deepens to gold, matching the website */
+.card:hover,
+.module-card:hover,
+.stat-card:hover {
+    border-color: #e0a800;
+}
+
+/* fields */
+.form-group input,
+.form-group select,
+.form-group textarea,
+.search-box input,
+.toolbar select {
+    border: 1px solid #e6c667;
+}
+
+.form-group input:hover,
+.form-group select:hover,
+.form-group textarea:hover,
+.search-box input:hover,
+.toolbar select:hover {
+    border-color: #facc15;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus,
+.search-box input:focus,
+.toolbar select:focus {
+    border-color: #facc15;
+    box-shadow: 0 0 0 3px rgba(250, 204, 21, .16);
+}
+
+.form-group label {
+    display: block;
+}
+
+  </style>
 </head>
 
 <body>

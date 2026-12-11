@@ -729,6 +729,15 @@
       display: block;
     }
 
+    /* error / success keep their own colour cue */
+    .status-message.error {
+      border-color: #ef4444;
+    }
+
+    .status-message.success {
+      border-color: #22c55e;
+    }
+
     .status-message.error {
       background: #fee2e2;
       color: #991b1b;
@@ -1079,6 +1088,8 @@
       padding: 25px;
       border: 1px solid #e5e7eb;
       box-shadow: 0 8px 30px rgba(15, 23, 42, .05);
+      min-width: 0;
+      max-width: 100%;
       display: flex;
       flex-direction: column;
       opacity: 0;
@@ -1246,6 +1257,13 @@
       .blog-ticker {
         padding-left: 64px;
       }
+
+      /* side entrance moves would push the page wider than the screen */
+      .blog-card.a-slide-left,
+      .blog-card.a-slide-right,
+      .blog-card.a-flip-up {
+        transform: translateY(24px);
+      }
     }
 
     @media(prefers-reduced-motion: reduce) {
@@ -1260,6 +1278,107 @@
       .blog-card.open .blog-full {
         animation: none;
       }
+    }
+
+  
+    /* ===================================================
+       SYSTEM BORDERS — cards, panels, pages, fields
+       =================================================== */
+
+    .card,
+    .loan-card,
+    .feature,
+    .blog-card,
+    .hero-card,
+    .support-box,
+    .modal-box,
+    .calc-result,
+    .loader-box,
+    .card-icon,
+    .kyc-note,
+    .form-note,
+    .status-message,
+    .blog-chip,
+    .form-section-title,
+    .footer-grid > div,
+    .copyright {
+      border: 1px solid #facc15;
+    }
+
+    /* dark surfaces — gold reads beautifully on navy */
+    .hero-card,
+    .support-box,
+    .calc-result,
+    .calculator {
+      border: 1px solid #facc15;
+      box-sizing: border-box;
+    }
+
+    .footer-grid > div,
+    .copyright {
+      border-color: rgba(250, 204, 21, .45);
+    }
+
+    /* pages — a gold hairline between stacked sections */
+    section + section {
+      border-top: 1px solid #f3d489;
+    }
+
+    /* cards — the edge deepens to gold on hover */
+    .card:hover,
+    .feature:hover,
+    .blog-card:hover {
+      border-color: #e0a800;
+    }
+
+    .card-icon {
+      border-color: #facc15;
+    }
+
+    .form-section-title {
+      border: 1px solid #f3d489;
+      border-left: 4px solid #facc15;
+    }
+
+    .modal-box {
+      border: 1px solid #facc15;
+      box-shadow: 0 30px 70px rgba(3, 7, 18, .35);
+    }
+
+    /* fields */
+    .form-group input,
+    .form-group select,
+    .form-group textarea,
+    .calc-form input,
+    .calc-form select,
+    .calc-form textarea,
+    .file-input,
+    .password-wrap input {
+      border: 1px solid #e6c667;
+    }
+
+    .form-group input:hover,
+    .form-group select:hover,
+    .form-group textarea:hover,
+    .calc-form input:hover,
+    .calc-form select:hover,
+    .calc-form textarea:hover {
+      border-color: #facc15;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus,
+    .calc-form input:focus,
+    .calc-form select:focus,
+    .calc-form textarea:focus {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, .18);
+    }
+
+    .form-group label,
+    .calc-form label {
+      display: block;
     }
 
   </style>

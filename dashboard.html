@@ -801,7 +801,7 @@ header {
       #07111f 0%,
       #102a46 100%
     );
-  border: 1px solid rgba(250, 204, 21, 0.25);
+  border: 1px solid #facc15;
 }
 
 .card:first-child .card-label {
@@ -10149,7 +10149,136 @@ textarea:focus-visible {
 
 }
   
-</style>
+
+/* =========================================================
+   SYSTEM BORDERS — cards, tables, panels, fields
+   ========================================================= */
+
+.card,
+.stat-card,
+.dashboard-card,
+.dashboard-table-container,
+.section,
+.loan-item,
+.loan-info,
+.action-btn,
+.modal-content,
+.empty,
+.support-message,
+.table-header,
+.receipt {
+  border: 1px solid #facc15;
+}
+
+/* message boxes start empty — no frame until there is text */
+.status-message {
+  border: 1px solid #facc15;
+  border-radius: 10px;
+  padding: 0;
+}
+
+.status-message:empty {
+  border: 0;
+  padding: 0;
+}
+
+.empty:empty {
+  border: 0;
+}
+
+.card,
+.dashboard-card,
+.stat-card,
+.dashboard-table-container,
+.section {
+  box-shadow: 0 6px 20px rgba(7, 17, 31, .06);
+}
+
+/* section-scoped card rules are more specific — match them here */
+#overviewSection .cards > .card,
+.dashboard-section .card {
+  border: 1px solid #facc15;
+}
+
+#overviewSection .cards > .card:hover,
+.dashboard-section .card:hover,
+.card:hover,
+.stat-card:hover,
+.loan-item:hover {
+  border-color: #e0a800;
+}
+
+.section-header {
+  border-bottom: 1px solid rgba(250, 204, 21, .55);
+}
+
+.table-header {
+  background: #fffae8;
+}
+
+.empty,
+.status-message,
+.support-message {
+  border-radius: 10px;
+  background: #fffdf4;
+}
+
+/* fields */
+.form-group input,
+.form-group select,
+.form-group textarea,
+.dashboard-section input,
+.dashboard-section select,
+.dashboard-section textarea,
+.dashboard-section input[type="file"],
+#withdrawalSection .form-group input,
+#withdrawalSection .form-group select,
+#withdrawalSection .form-group textarea,
+#supportSection .form-group input,
+#supportSection .form-group select,
+#supportSection .form-group textarea {
+  border: 1px solid #e6c667;
+}
+
+.form-group input:hover,
+.form-group select:hover,
+.form-group textarea:hover,
+.dashboard-section input:hover,
+.dashboard-section select:hover,
+.dashboard-section textarea:hover,
+#withdrawalSection .form-group input:hover,
+#withdrawalSection .form-group select:hover,
+#supportSection .form-group input:hover,
+#supportSection .form-group select:hover {
+  border-color: #facc15;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus,
+.dashboard-section input:focus,
+.dashboard-section select:focus,
+.dashboard-section textarea:focus,
+#withdrawalSection .form-group input:focus,
+#withdrawalSection .form-group select:focus,
+#withdrawalSection .form-group textarea:focus,
+#supportSection .form-group input:focus,
+#supportSection .form-group select:focus,
+#supportSection .form-group textarea:focus {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, .16);
+}
+
+/* receipt stays crisp on print */
+.receipt {
+  border-color: #facc15;
+}
+
+.form-group label {
+  display: block;
+}
+
+  </style>
 </head>
 
 <body>
@@ -11301,8 +11430,7 @@ textarea:focus-visible {
 
       <div
         id="statementsStatus"
-        class="status-message">
-      </div>
+        class="status-message"></div>
 
       <div class="table-responsive">
 
@@ -11517,8 +11645,7 @@ textarea:focus-visible {
 
       <div
         id="kycStatus"
-        class="status-message">
-      </div>
+        class="status-message"></div>
 
       <div class="table-responsive">
 
@@ -11597,8 +11724,7 @@ textarea:focus-visible {
 
     <div
       id="notificationsStatus"
-      class="status-message">
-    </div>
+      class="status-message"></div>
 
     <div id="notificationsList">
 
@@ -11727,8 +11853,7 @@ textarea:focus-visible {
 
         <div
           id="supportCreateStatus"
-          class="status-message">
-        </div>
+          class="status-message"></div>
 
         <div class="form-group">
 
@@ -11881,8 +12006,7 @@ textarea:focus-visible {
 
       <div
         id="supportStatus"
-        class="status-message">
-      </div>
+        class="status-message"></div>
 
       <div class="table-responsive">
 
