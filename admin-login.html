@@ -5728,6 +5728,315 @@ textarea:focus{
     }
 
 }
+
+
+/* =========================================================
+   REPORTS — PERIOD BREAKDOWNS (daily/weekly/monthly/annual)
+   ========================================================= */
+
+.period-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin: 0 0 18px;
+}
+
+.period-switch button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px 16px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+
+    background: #ffffff;
+
+    color: #334155;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        color .2s ease,
+        box-shadow .2s ease;
+}
+
+.period-switch button:hover {
+    border-color: #facc15;
+    background: #fffdf4;
+}
+
+.period-switch button.active {
+    background: #07111f;
+    border-color: #07111f;
+    color: #ffffff;
+
+    box-shadow: 0 10px 24px rgba(7, 17, 31, .18);
+}
+
+.period-switch button.active .period-switch-icon {
+    background: #facc15;
+    color: #07111f;
+}
+
+.period-switch-icon {
+    display: grid;
+    place-items: center;
+
+    width: 22px;
+    height: 22px;
+
+    border-radius: 7px;
+
+    background: #f1f5f9;
+
+    font-size: 11px;
+}
+
+.period-switch-range {
+    margin-left: 2px;
+
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.period-switch button.active .period-switch-range {
+    color: #facc15;
+}
+
+/* ---------- metric tiles ---------- */
+
+.period-metrics {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(210px, 1fr));
+
+    gap: 14px;
+
+    margin-bottom: 18px;
+}
+
+.period-metric {
+    position: relative;
+
+    padding: 16px 18px;
+
+    border: 1px solid #facc15;
+    border-radius: 14px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ffffff 0%,
+            #fffdf4 100%
+        );
+
+    box-shadow: 0 6px 18px rgba(7, 17, 31, .05);
+}
+
+.period-metric-label {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+.period-metric-value {
+    margin-top: 8px;
+
+    color: #07111f;
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+.period-metric-note {
+    margin-top: 6px;
+
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.period-metric-note strong {
+    color: #334155;
+}
+
+.period-metric-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+
+    margin-left: 8px;
+
+    padding: 3px 7px;
+
+    border-radius: 999px;
+
+    font-size: 10px;
+    font-weight: 900;
+
+    vertical-align: middle;
+}
+
+.period-metric-delta.up {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.period-metric-delta.down {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.period-metric-delta.flat {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+/* ---------- breakdown table ---------- */
+
+.period-table-card {
+    margin-bottom: 20px;
+}
+
+.period-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.period-table {
+    width: 100%;
+
+    min-width: 720px;
+
+    border-collapse: collapse;
+}
+
+.period-table th,
+.period-table td {
+    padding: 11px 14px;
+
+    text-align: right;
+
+    font-size: 12.5px;
+
+    white-space: nowrap;
+}
+
+.period-table th:first-child,
+.period-table td:first-child {
+    text-align: left;
+
+    position: sticky;
+    left: 0;
+
+    background: inherit;
+}
+
+.period-table thead th {
+    background: #07111f;
+
+    color: #facc15;
+
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+
+    border-bottom: 2px solid #facc15;
+}
+
+.period-table tbody td {
+    border-bottom: 1px solid #eef2f7;
+
+    color: #172033;
+    font-weight: 700;
+}
+
+.period-table tbody tr:nth-child(even) td {
+    background: #fcfdff;
+}
+
+.period-table tbody tr:hover td {
+    background: #fffdf4;
+}
+
+.period-table td.period-label {
+    color: #07111f;
+    font-weight: 900;
+}
+
+.period-table td.num-zero {
+    color: #cbd5e1;
+}
+
+.period-table td.period-total {
+    color: #b45309;
+    font-weight: 900;
+}
+
+.period-table tfoot td {
+    background: #07111f;
+
+    color: #ffffff;
+
+    font-weight: 900;
+
+    border-top: 2px solid #facc15;
+}
+
+.period-table tfoot td:first-child {
+    color: #facc15;
+}
+
+.period-table-empty {
+    padding: 30px 16px;
+
+    color: #64748b;
+    font-size: 13px;
+    text-align: center;
+}
+
+.period-note {
+    margin: 12px 2px 0;
+
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+
+    .period-switch button {
+        flex: 1 1 calc(50% - 8px);
+        justify-content: center;
+
+        padding: 9px 12px;
+
+        font-size: 12px;
+    }
+
+    .period-switch-range {
+        display: none;
+    }
+
+    .period-metric-value {
+        font-size: 21px;
+    }
+
+}
 </style>
 </head>
 
@@ -9314,6 +9623,104 @@ textarea:focus{
 
 
     <!-- ====================================================
+         PERIOD BREAKDOWN — DAILY / WEEKLY / MONTHLY / ANNUAL
+    ===================================================== -->
+
+    <div class="card period-table-card">
+
+        <div class="card-header statistics-chart-header">
+
+            <div>
+                <h3>Period Breakdown</h3>
+                <p>
+                    Disbursements, repayments, active loans and
+                    customer registrations by period.
+                </p>
+            </div>
+
+            <div class="chart-badge" id="periodBadge">TODAY</div>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="period-switch" id="periodSwitch">
+
+                <button type="button" data-period="daily" class="active">
+                    <span class="period-switch-icon">1D</span>
+                    Daily
+                    <span class="period-switch-range" id="periodRangeDaily"></span>
+                </button>
+
+                <button type="button" data-period="weekly">
+                    <span class="period-switch-icon">7D</span>
+                    Weekly
+                    <span class="period-switch-range" id="periodRangeWeekly"></span>
+                </button>
+
+                <button type="button" data-period="monthly">
+                    <span class="period-switch-icon">30D</span>
+                    Monthly
+                    <span class="period-switch-range" id="periodRangeMonthly"></span>
+                </button>
+
+                <button type="button" data-period="annual">
+                    <span class="period-switch-icon">1Y</span>
+                    Annual
+                    <span class="period-switch-range" id="periodRangeAnnual"></span>
+                </button>
+
+            </div>
+
+
+            <div class="period-metrics" id="periodMetrics"></div>
+
+
+            <div class="period-table-scroll">
+
+                <table class="period-table">
+
+                    <thead>
+                        <tr>
+                            <th>Period</th>
+                            <th>Customers</th>
+                            <th>Applications</th>
+                            <th>Disbursed</th>
+                            <th>Disb. Value (MWK)</th>
+                            <th>Repayments</th>
+                            <th>Repaid (MWK)</th>
+                            <th>Active Loans</th>
+                            <th>Deposits</th>
+                            <th>Withdrawals</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="periodTableBody">
+                        <tr>
+                            <td colspan="10" class="period-table-empty">
+                                Loading period breakdown…
+                            </td>
+                        </tr>
+                    </tbody>
+
+                    <tfoot id="periodTableFoot"></tfoot>
+
+                </table>
+
+            </div>
+
+            <p class="period-note" id="periodNote">
+                Counts come from live records; figures for the
+                current period are partial until it ends.
+            </p>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- ====================================================
          REPORT CHARTS — PIE + LINE
     ===================================================== -->
 
@@ -11832,7 +12239,13 @@ document
 
 document.addEventListener(
     "DOMContentLoaded",
-    bindChartToggles
+    () => {
+
+        bindChartToggles();
+
+        bindPeriodSwitch();
+
+    }
 );
 
 
@@ -11961,7 +12374,15 @@ function switchSection(section) {
 
         statistics: loadStatistics,
 
-        reports: renderReportCharts,
+        reports: () => {
+
+            bindPeriodSwitch();
+
+            renderReportCharts();
+
+            loadPeriodReport();
+
+        },
 
         "loan-analytics": () => {
 
@@ -25319,6 +25740,485 @@ function bindChartToggles() {
             });
 
         renderAnalyticsCharts();
+
+    });
+
+}
+
+
+
+
+/* =========================================================
+   REPORTS — PERIOD BREAKDOWNS
+   Reads statistics.periodBreakdown from /admin/statistics
+   (already cached by loadChartData).
+========================================================= */
+
+const periodReport = {
+
+    period: "daily",
+
+    data: null
+
+};
+
+
+const PERIOD_META = {
+
+    daily: { label: "Daily", badge: "TODAY", rangeId: "periodRangeDaily" },
+
+    weekly: { label: "Weekly", badge: "THIS WEEK", rangeId: "periodRangeWeekly" },
+
+    monthly: { label: "Monthly", badge: "THIS MONTH", rangeId: "periodRangeMonthly" },
+
+    annual: { label: "Annual", badge: "THIS YEAR", rangeId: "periodRangeAnnual" }
+
+};
+
+
+function periodInteger(value) {
+
+    return Number(value || 0).toLocaleString();
+
+}
+
+
+function periodMoney(value) {
+
+    return Number(value || 0).toLocaleString();
+
+}
+
+
+function periodDelta(current, previous) {
+
+    const now = Number(current || 0);
+    const before = Number(previous || 0);
+
+    if (!before && !now) {
+
+        return '<span class="period-metric-delta flat">—</span>';
+
+    }
+
+    /* no previous period to compare with — show nothing rather than
+       implying growth */
+
+    if (!before) {
+
+        return '<span class="period-metric-delta flat">—</span>';
+
+    }
+
+    const change =
+        ((now - before) / before) * 100;
+
+    const direction =
+        change > 0 ? "up" : change < 0 ? "down" : "flat";
+
+    const arrow =
+        change > 0 ? "▲" : change < 0 ? "▼" : "—";
+
+    return `<span class="period-metric-delta ${direction}">
+        ${arrow} ${Math.abs(change).toFixed(0)}%
+    </span>`;
+
+}
+
+
+function periodMetricCard({ label, value, note, delta }) {
+
+    return `
+        <div class="period-metric">
+
+            <div class="period-metric-label">${label}</div>
+
+            <div class="period-metric-value">
+                ${value}${delta || ""}
+            </div>
+
+            <div class="period-metric-note">
+                ${note || ""}
+            </div>
+
+        </div>
+    `;
+
+}
+
+
+function renderPeriodReport(period = periodReport.period) {
+
+    const breakdown =
+        periodReport.data;
+
+    const body =
+        document.getElementById("periodTableBody");
+
+    const foot =
+        document.getElementById("periodTableFoot");
+
+    const metrics =
+        document.getElementById("periodMetrics");
+
+    const badge =
+        document.getElementById("periodBadge");
+
+    const note =
+        document.getElementById("periodNote");
+
+
+    if (!breakdown || !breakdown.breakdowns) {
+
+        if (body) {
+
+            body.innerHTML = `
+                <tr>
+                    <td colspan="10" class="period-table-empty">
+                        Period breakdown is unavailable right now —
+                        press Refresh to try again.
+                    </td>
+                </tr>
+            `;
+
+        }
+
+        if (metrics) {
+
+            metrics.innerHTML = "";
+
+        }
+
+        return;
+
+    }
+
+
+    periodReport.period = period;
+
+
+    /* ---------- switch state ---------- */
+
+    document
+        .querySelectorAll("#periodSwitch button")
+        .forEach(button => {
+
+            button.classList.toggle(
+                "active",
+                button.dataset.period === period
+            );
+
+        });
+
+
+    if (badge) {
+
+        badge.textContent =
+            PERIOD_META[period]?.badge || "PERIOD";
+
+    }
+
+
+    /* ---------- range hints on the switch ---------- */
+
+    const current = breakdown.current || {};
+
+    const ranges = {
+
+        daily: current.daily?.label,
+
+        weekly: current.weekly?.label,
+
+        monthly: current.monthly?.label,
+
+        annual: current.annual?.label
+
+    };
+
+    Object.entries(PERIOD_META).forEach(([key, meta]) => {
+
+        const element =
+            document.getElementById(meta.rangeId);
+
+        if (element) {
+
+            element.textContent = ranges[key] || "";
+
+        }
+
+    });
+
+
+    /* ---------- metric tiles for the selected period ---------- */
+
+    const currentBucket = current[period] || {};
+
+    const previousBucket =
+        period === "daily"
+            ? current.yesterday
+            : period === "weekly"
+                ? current.lastWeek
+                : period === "monthly"
+                    ? current.lastMonth
+                    : current.lastYear;
+
+
+    if (metrics) {
+
+        metrics.innerHTML = [
+
+            periodMetricCard({
+
+                label: `${PERIOD_META[period].label} disbursed`,
+
+                value: periodMoney(currentBucket.disbursementsAmount),
+
+                note: `${periodInteger(currentBucket.disbursements)} loan(s) · MWK`,
+
+                delta: periodDelta(
+                    currentBucket.disbursementsAmount,
+                    previousBucket?.disbursementsAmount
+                )
+
+            }),
+
+            periodMetricCard({
+
+                label: `${PERIOD_META[period].label} repaid`,
+
+                value: periodMoney(currentBucket.repaymentsAmount),
+
+                note: `${periodInteger(currentBucket.repayments)} payment(s) · MWK`,
+
+                delta: periodDelta(
+                    currentBucket.repaymentsAmount,
+                    previousBucket?.repaymentsAmount
+                )
+
+            }),
+
+            periodMetricCard({
+
+                label: "Active loans",
+
+                value: periodInteger(currentBucket.activeLoans),
+
+                note: "at the end of the period",
+
+                delta: periodDelta(
+                    currentBucket.activeLoans,
+                    previousBucket?.activeLoans
+                )
+
+            }),
+
+            periodMetricCard({
+
+                label: "New customers",
+
+                value: periodInteger(currentBucket.customers),
+
+                note: `${periodInteger(currentBucket.customersToDate ?? currentBucket.customers)} registered in total`
+
+            }),
+
+            periodMetricCard({
+
+                label: "Applications",
+
+                value: periodInteger(currentBucket.applications),
+
+                note: "loan requests received",
+
+                delta: periodDelta(
+                    currentBucket.applications,
+                    previousBucket?.applications
+                )
+
+            })
+
+        ].join("");
+
+    }
+
+
+    /* ---------- table ---------- */
+
+    const rows =
+        breakdown.breakdowns[period] || [];
+
+
+    if (body) {
+
+        if (!rows.length) {
+
+            body.innerHTML = `
+                <tr>
+                    <td colspan="10" class="period-table-empty">
+                        No records in this period yet.
+                    </td>
+                </tr>
+            `;
+
+        } else {
+
+            body.innerHTML =
+                rows.map(row => {
+
+                    const cell = (value, money) => {
+
+                        const number =
+                            Number(value || 0);
+
+                        const classes = [
+                            number === 0 ? "num-zero" : "",
+                            money ? "period-total" : ""
+                        ].filter(Boolean).join(" ");
+
+                        return `<td class="${classes}">${
+                            money
+                                ? periodMoney(number)
+                                : periodInteger(number)
+                        }</td>`;
+
+                    };
+
+                    return `
+                        <tr>
+                            <td class="period-label">${row.label}</td>
+                            ${cell(row.customers)}
+                            ${cell(row.applications)}
+                            ${cell(row.disbursements)}
+                            ${cell(row.disbursementsAmount, true)}
+                            ${cell(row.repayments)}
+                            ${cell(row.repaymentsAmount, true)}
+                            ${cell(row.activeLoans)}
+                            ${cell(row.deposits)}
+                            ${cell(row.withdrawals)}
+                        </tr>
+                    `;
+
+                }).join("");
+
+        }
+
+    }
+
+
+    /* ---------- totals row ---------- */
+
+    const totals =
+        breakdown.totals?.[period];
+
+    /* active loans is a closing balance, never a sum */
+    const closingActiveLoans =
+        rows.length
+            ? Math.max(...rows.map(row => Number(row.activeLoans || 0)))
+            : 0;
+
+
+    if (foot) {
+
+        foot.innerHTML =
+
+            !totals || !rows.length
+
+                ? ""
+
+                : `
+                    <tr>
+                        <td>Total (${rows.length} ${period === "daily" ? "day" : period === "weekly" ? "week" : period === "monthly" ? "month" : "year"}${rows.length === 1 ? "" : "s"})</td>
+                        <td>${periodInteger(totals.customers)}</td>
+                        <td>${periodInteger(totals.applications)}</td>
+                        <td>${periodInteger(totals.disbursements)}</td>
+                        <td>${periodMoney(totals.disbursementsAmount)}</td>
+                        <td>${periodInteger(totals.repayments)}</td>
+                        <td>${periodMoney(totals.repaymentsAmount)}</td>
+                        <td>${periodInteger(closingActiveLoans)}</td>
+                        <td>${periodInteger(totals.deposits)}</td>
+                        <td>${periodInteger(totals.withdrawals)}</td>
+                    </tr>
+                `;
+
+    }
+
+
+    if (note) {
+
+        note.textContent =
+
+            period === "daily"
+
+                ? "Showing the last 30 days. Active loans are counted at the end of each day."
+
+                : period === "weekly"
+
+                    ? "Showing the last 26 weeks (Monday start)."
+
+                    : period === "monthly"
+
+                        ? "Showing the last 24 months."
+
+                        : "Showing the last 10 years.";
+
+        note.textContent +=
+            " Totals summarise the rows shown; Active Loans is the closing balance.";
+
+    }
+
+}
+
+
+async function loadPeriodReport(period = periodReport.period) {
+
+    const data =
+        await loadChartData();
+
+    periodReport.data =
+        data?.statistics?.periodBreakdown ||
+        data?.periodBreakdown ||
+        null;
+
+    renderPeriodReport(period);
+
+}
+
+
+function bindPeriodSwitch() {
+
+    if (window.__periodSwitchBound) {
+
+        return;
+
+    }
+
+    window.__periodSwitchBound = true;
+
+
+    const switchBox =
+        document.getElementById("periodSwitch");
+
+    if (!switchBox) {
+
+        return;
+
+    }
+
+
+    switchBox.addEventListener("click", event => {
+
+        const button =
+            event.target.closest("[data-period]");
+
+        if (!button) {
+
+            return;
+
+        }
+
+        renderPeriodReport(
+            button.dataset.period
+        );
 
     });
 
