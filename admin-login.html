@@ -5383,17 +5383,17 @@ textarea:focus{
 }
 
 .chart-badge-btn {
-    border: 1px solid rgba(250, 204, 21, .35);
+    border: 1px solid rgba(250, 204, 21, .55);
 
-    background: rgba(255, 255, 255, .06);
+    background: rgba(255, 255, 255, .08);
     color: #facc15;
 
     font-family: inherit;
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 900;
     letter-spacing: .7px;
 
-    padding: 5px 9px;
+    padding: 7px 12px;
 
     border-radius: 999px;
 
@@ -5402,7 +5402,17 @@ textarea:focus{
     transition:
         background .2s ease,
         border-color .2s ease,
-        color .2s ease;
+        color .2s ease,
+        transform .15s ease;
+}
+
+.chart-badge-btn:active {
+    transform: scale(.96);
+}
+
+.chart-badge-btn:focus-visible {
+    outline: 2px solid #facc15;
+    outline-offset: 2px;
 }
 
 .chart-badge-btn:hover {
@@ -6009,8 +6019,16 @@ textarea:focus{
     text-align: center;
 }
 
-.period-note {
+.period-hint {
     margin: 12px 2px 0;
+
+    color: #b45309;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.period-note {
+    margin: 6px 2px 0;
 
     color: #64748b;
     font-size: 12px;
@@ -6034,6 +6052,158 @@ textarea:focus{
 
     .period-metric-value {
         font-size: 21px;
+    }
+
+}
+
+
+/* ---------- period drill-down ---------- */
+
+.period-table tbody tr[data-period-row] {
+    cursor: pointer;
+}
+
+.period-table tbody tr[data-period-row]:hover td {
+    background: #fff8e1;
+}
+
+.period-table tbody tr[data-period-row] td.period-label::after {
+    content: "›";
+
+    margin-left: 8px;
+
+    color: #facc15;
+    font-weight: 900;
+}
+
+.period-detail-summary {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(120px, 1fr));
+
+    gap: 10px;
+
+    margin-bottom: 16px;
+}
+
+.period-detail-chip {
+    padding: 10px 12px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+
+    background: #fbfdff;
+}
+
+.period-detail-chip span {
+    display: block;
+
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+}
+
+.period-detail-chip strong {
+    display: block;
+
+    margin-top: 4px;
+
+    color: #07111f;
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.period-detail-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-bottom: 14px;
+}
+
+.period-detail-tabs button {
+    padding: 7px 13px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+
+    background: #ffffff;
+
+    color: #334155;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        color .2s ease;
+}
+
+.period-detail-tabs button:hover {
+    border-color: #facc15;
+    background: #fffdf4;
+}
+
+.period-detail-tabs button.active {
+    background: #07111f;
+    border-color: #07111f;
+    color: #facc15;
+}
+
+.period-detail-table {
+    min-width: 560px;
+}
+
+.period-detail-table thead th {
+    position: sticky;
+    top: 0;
+}
+
+.period-detail-empty {
+    padding: 26px 14px;
+
+    color: #64748b;
+    font-size: 13px;
+    text-align: center;
+}
+
+.period-detail-close {
+    width: 100%;
+
+    padding: 12px 18px;
+
+    border: 1px solid #07111f;
+    border-radius: 10px;
+
+    background: #07111f;
+    color: #facc15;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: .4px;
+
+    cursor: pointer;
+
+    transition: background .2s ease, color .2s ease;
+}
+
+.period-detail-close:hover {
+    background: #facc15;
+    border-color: #facc15;
+    color: #07111f;
+}
+
+@media (max-width: 600px) {
+
+    .period-detail-table {
+        min-width: 440px;
     }
 
 }
@@ -9709,6 +9879,10 @@ textarea:focus{
 
             </div>
 
+            <p class="period-hint">
+                Tip: click any period row to see the records behind it.
+            </p>
+
             <p class="period-note" id="periodNote">
                 Counts come from live records; figures for the
                 current period are partial until it ends.
@@ -10996,6 +11170,72 @@ textarea:focus{
 
 
 <!-- =========================================================
+     PERIOD DRILL-DOWN MODAL
+     Shows the records behind one day / week / month / year
+========================================================= -->
+
+<div
+    id="periodDetailModal"
+    class="modal"
+    onclick="if(event.target===this) closePeriodDetail()"
+>
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+
+            <h3 id="periodDetailTitle">Period records</h3>
+
+            <button
+                type="button"
+                class="modal-close"
+                onclick="closePeriodDetail()"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div class="modal-body">
+
+            <div class="period-detail-summary" id="periodDetailSummary"></div>
+
+            <div class="period-detail-tabs" id="periodDetailTabs"></div>
+
+            <div class="table-wrap">
+
+                <table class="period-table period-detail-table">
+
+                    <thead id="periodDetailHead"></thead>
+
+                    <tbody id="periodDetailBody"></tbody>
+
+                </table>
+
+            </div>
+
+            <p class="period-note" id="periodDetailNote"></p>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button
+                type="button"
+                class="period-detail-close"
+                onclick="closePeriodDetail()"
+            >
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
      LOAN APPROVAL MODAL
      Admin enters the interest rate before approving the loan
 ========================================================= -->
@@ -12245,6 +12485,8 @@ document.addEventListener(
 
         bindPeriodSwitch();
 
+        bindPeriodDetail();
+
     }
 );
 
@@ -12377,6 +12619,8 @@ function switchSection(section) {
         reports: () => {
 
             bindPeriodSwitch();
+
+            bindPeriodDetail();
 
             renderReportCharts();
 
@@ -26084,7 +26328,12 @@ function renderPeriodReport(period = periodReport.period) {
                     };
 
                     return `
-                        <tr>
+                        <tr
+                            class="period-row"
+                            data-period-row="${period}"
+                            data-key="${row.key}"
+                            title="View the records behind ${row.label}"
+                        >
                             <td class="period-label">${row.label}</td>
                             ${cell(row.customers)}
                             ${cell(row.applications)}
@@ -26219,6 +26468,675 @@ function bindPeriodSwitch() {
         renderPeriodReport(
             button.dataset.period
         );
+
+    });
+
+}
+
+
+
+
+/* =========================================================
+   PERIOD DRILL-DOWN
+   A day / week / month / year row opens the records behind it.
+========================================================= */
+
+const periodDetail = {
+
+    rows: null,
+
+    period: "daily",
+
+    bucket: null,
+
+    kind: "disbursements",
+
+    cache: {}
+
+};
+
+
+const PERIOD_DETAIL_KINDS = [
+
+    { key: "disbursements", label: "Disbursements", endpoint: "/admin/active-loans" },
+
+    { key: "repayments", label: "Repayments", endpoint: "/admin/repayments" },
+
+    { key: "customers", label: "Customers", endpoint: "/admin/customers" },
+
+    { key: "applications", label: "Applications", endpoint: "/admin/applications" },
+
+    { key: "deposits", label: "Deposits", endpoint: "/admin/deposits" },
+
+    { key: "withdrawals", label: "Withdrawals", endpoint: "/admin/withdrawals" }
+
+];
+
+
+/* ---------- date window for a bucket key ---------- */
+
+function periodRange(period, key) {
+
+    if (!key) {
+
+        return null;
+
+    }
+
+
+    if (period === "daily") {
+
+        const start = new Date(`${key}T00:00:00`);
+
+        const end = new Date(start);
+
+        end.setDate(end.getDate() + 1);
+
+        return { start, end };
+
+    }
+
+
+    if (period === "weekly") {
+
+        const start = new Date(`${key}T00:00:00`);
+
+        const end = new Date(start);
+
+        end.setDate(end.getDate() + 7);
+
+        return { start, end };
+
+    }
+
+
+    if (period === "monthly") {
+
+        const [year, month] = key.split("-").map(Number);
+
+        return {
+
+            start: new Date(year, month - 1, 1),
+
+            end: new Date(year, month, 1)
+
+        };
+
+    }
+
+
+    const year = Number(key);
+
+    return {
+
+        start: new Date(year, 0, 1),
+
+        end: new Date(year + 1, 0, 1)
+
+    };
+
+}
+
+
+function periodDateLabel(value) {
+
+    if (!value) {
+
+        return "—";
+
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+
+        return "—";
+
+    }
+
+    return date.toLocaleDateString("en-GB", {
+
+        day: "2-digit",
+
+        month: "short",
+
+        year: "numeric"
+
+    });
+
+}
+
+
+/* ---------- pick the date a record belongs to ---------- */
+
+function periodRecordDate(kind, row) {
+
+    const get = (...keys) => {
+
+        for (const key of keys) {
+
+            if (row && row[key]) {
+
+                return row[key];
+
+            }
+
+        }
+
+        return null;
+
+    };
+
+
+    switch (kind) {
+
+        case "disbursements":
+            return get("approval_date", "application_date", "disbursed_at", "created_at");
+
+        case "repayments":
+            return get("payment_date", "created_at");
+
+        case "customers":
+            return get("created_at", "registration_date");
+
+        case "applications":
+            return get("created_at", "application_date");
+
+        default:
+            return get("created_at", "transaction_date");
+
+    }
+
+}
+
+
+/* ---------- fetch (cached) the list for one report kind ---------- */
+
+async function periodRecords(kind) {
+
+    if (periodDetail.cache[kind]) {
+
+        return periodDetail.cache[kind];
+
+    }
+
+
+    const meta =
+        PERIOD_DETAIL_KINDS.find(item => item.key === kind);
+
+    if (!meta) {
+
+        return [];
+
+    }
+
+
+    const result =
+        await apiRequest(meta.endpoint).catch(() => null);
+
+
+    const candidates = [
+
+        result?.data,
+
+        result?.[kind],
+
+        result?.records,
+
+        result
+
+    ];
+
+    const rows = candidates.find(Array.isArray) || [];
+
+    periodDetail.cache[kind] = rows;
+
+    return rows;
+
+}
+
+
+/* ---------- table columns per kind ---------- */
+
+const PERIOD_DETAIL_COLUMNS = {
+
+    disbursements: [
+
+        { label: "Customer", value: row => getValue(row, "customer_name", "applicant_name", "customers.full_name", "customer_id") },
+
+        { label: "Loan Type", value: row => getValue(row, "loan_type", "type") },
+
+        { label: "Amount (MWK)", value: row => periodMoney(getValue(row, "loan_amount", "amount")), money: true },
+
+        { label: "Status", value: row => getValue(row, "loan_status", "status") },
+
+        { label: "Date", value: row => periodDateLabel(periodRecordDate("disbursements", row)) }
+
+    ],
+
+    repayments: [
+
+        { label: "Customer", value: row => getValue(row, "customer_name", "customers.full_name", "customer_id") },
+
+        { label: "Amount (MWK)", value: row => periodMoney(getValue(row, "amount")), money: true },
+
+        { label: "Method", value: row => getValue(row, "payment_method", "method", "channel") },
+
+        { label: "Status", value: row => getValue(row, "status") },
+
+        { label: "Date", value: row => periodDateLabel(periodRecordDate("repayments", row)) }
+
+    ],
+
+    customers: [
+
+        { label: "Name", value: row => getValue(row, "full_name", "name") },
+
+        { label: "Account", value: row => getValue(row, "account_number") },
+
+        { label: "Phone", value: row => getValue(row, "phone", "phone_number") },
+
+        { label: "Status", value: row => getValue(row, "account_status", "status") },
+
+        { label: "Registered", value: row => periodDateLabel(periodRecordDate("customers", row)) }
+
+    ],
+
+    applications: [
+
+        { label: "Applicant", value: row => getValue(row, "customer_name", "applicant_name", "customers.full_name", "customer_id") },
+
+        { label: "Type", value: row => getValue(row, "loan_type", "type") },
+
+        { label: "Amount (MWK)", value: row => periodMoney(getValue(row, "amount", "loan_amount")), money: true },
+
+        { label: "Status", value: row => getValue(row, "status") },
+
+        { label: "Date", value: row => periodDateLabel(periodRecordDate("applications", row)) }
+
+    ],
+
+    deposits: [
+
+        { label: "Customer", value: row => getValue(row, "customer_name", "customers.full_name", "customer_id") },
+
+        { label: "Amount (MWK)", value: row => periodMoney(getValue(row, "amount")), money: true },
+
+        { label: "Method", value: row => getValue(row, "payment_method", "method") },
+
+        { label: "Status", value: row => getValue(row, "status") },
+
+        { label: "Date", value: row => periodDateLabel(periodRecordDate("deposits", row)) }
+
+    ],
+
+    withdrawals: [
+
+        { label: "Customer", value: row => getValue(row, "customer_name", "customers.full_name", "customer_id") },
+
+        { label: "Amount (MWK)", value: row => periodMoney(getValue(row, "amount")), money: true },
+
+        { label: "Method", value: row => getValue(row, "method", "payment_method") },
+
+        { label: "Status", value: row => getValue(row, "status") },
+
+        { label: "Date", value: row => periodDateLabel(periodRecordDate("withdrawals", row)) }
+
+    ]
+
+};
+
+
+/* ---------- render the modal ---------- */
+
+async function renderPeriodDetail() {
+
+    const bucket = periodDetail.bucket;
+
+    const period = periodDetail.period;
+
+    const kind = periodDetail.kind;
+
+
+    const title =
+        document.getElementById("periodDetailTitle");
+
+    const summary =
+        document.getElementById("periodDetailSummary");
+
+    const tabs =
+        document.getElementById("periodDetailTabs");
+
+    const head =
+        document.getElementById("periodDetailHead");
+
+    const body =
+        document.getElementById("periodDetailBody");
+
+    const note =
+        document.getElementById("periodDetailNote");
+
+
+    if (!bucket) {
+
+        return;
+
+    }
+
+
+    if (title) {
+
+        title.textContent =
+            `${PERIOD_META[period]?.label || "Period"} · ${bucket.label}`;
+
+    }
+
+
+    /* ---------- summary chips ---------- */
+
+    if (summary) {
+
+        summary.innerHTML = [
+
+            ["Disbursed", `${periodInteger(bucket.disbursements)} · MWK ${periodMoney(bucket.disbursementsAmount)}`],
+
+            ["Repaid", `${periodInteger(bucket.repayments)} · MWK ${periodMoney(bucket.repaymentsAmount)}`],
+
+            ["Active loans", periodInteger(bucket.activeLoans)],
+
+            ["Customers", periodInteger(bucket.customers)],
+
+            ["Applications", periodInteger(bucket.applications)],
+
+            ["Deposits", periodInteger(bucket.deposits)],
+
+            ["Withdrawals", periodInteger(bucket.withdrawals)]
+
+        ].map(([label, value]) => `
+            <div class="period-detail-chip">
+                <span>${label}</span>
+                <strong>${value}</strong>
+            </div>
+        `).join("");
+
+    }
+
+
+    /* ---------- tabs ---------- */
+
+    if (tabs) {
+
+        tabs.innerHTML =
+            PERIOD_DETAIL_KINDS.map(item => `
+                <button
+                    type="button"
+                    data-detail-kind="${item.key}"
+                    class="${item.key === kind ? "active" : ""}"
+                >${item.label}</button>
+            `).join("");
+
+    }
+
+
+    const columns =
+        PERIOD_DETAIL_COLUMNS[kind] || [];
+
+
+    if (head) {
+
+        head.innerHTML =
+            `<tr>${columns.map(column => `<th>${column.label}</th>`).join("")}</tr>`;
+
+    }
+
+
+    if (body) {
+
+        body.innerHTML = `
+            <tr>
+                <td colspan="${columns.length}" class="period-detail-empty">
+                    Loading records…
+                </td>
+            </tr>
+        `;
+
+    }
+
+
+    /* ---------- records inside the window ---------- */
+
+    const range =
+        periodRange(period, bucket.key);
+
+    const all =
+        await periodRecords(kind);
+
+    const rows =
+        all.filter(row => {
+
+            const value =
+                periodRecordDate(kind, row);
+
+            if (!value) {
+
+                return false;
+
+            }
+
+            const date =
+                new Date(value);
+
+            if (Number.isNaN(date.getTime())) {
+
+                return false;
+
+            }
+
+            return date >= range.start && date < range.end;
+
+        });
+
+
+    if (body) {
+
+        body.innerHTML =
+
+            !rows.length
+
+                ? `
+                    <tr>
+                        <td colspan="${columns.length}" class="period-detail-empty">
+                            No ${kind} recorded in this period.
+                        </td>
+                    </tr>
+                `
+
+                : rows
+                    .slice(0, 300)
+                    .map(row => `
+                        <tr>
+                            ${columns.map(column => `
+                                <td class="${column.money ? "period-total" : ""}">
+                                    ${column.value(row) ?? "—"}
+                                </td>
+                            `).join("")}
+                        </tr>
+                    `)
+                    .join("");
+
+    }
+
+
+    if (note) {
+
+        note.textContent =
+
+            rows.length > 300
+
+                ? `Showing the first 300 of ${rows.length} records for ${bucket.label}.`
+
+                : `${rows.length} record${rows.length === 1 ? "" : "s"} for ${bucket.label}` +
+                  (range
+
+                      ? ` (${periodDateLabel(range.start)} → ${periodDateLabel(new Date(range.end.getTime() - 1))}).`
+
+                      : ".");
+
+    }
+
+}
+
+
+function openPeriodDetail(period, key) {
+
+    const rows =
+        periodReport.data?.breakdowns?.[period] || [];
+
+    const bucket =
+        rows.find(row => row.key === key);
+
+    if (!bucket) {
+
+        return;
+
+    }
+
+
+    periodDetail.period = period;
+
+    periodDetail.bucket = bucket;
+
+
+    /* open on whichever list has records */
+
+    const order = [
+
+        ["disbursements", bucket.disbursements],
+
+        ["repayments", bucket.repayments],
+
+        ["customers", bucket.customers],
+
+        ["applications", bucket.applications],
+
+        ["deposits", bucket.deposits],
+
+        ["withdrawals", bucket.withdrawals]
+
+    ];
+
+    const firstWithData =
+        order.find(([, count]) => Number(count) > 0);
+
+    periodDetail.kind =
+        firstWithData ? firstWithData[0] : "disbursements";
+
+
+    const modal =
+        document.getElementById("periodDetailModal");
+
+    if (modal) {
+
+        modal.classList.add("show");
+
+    }
+
+
+    renderPeriodDetail();
+
+}
+
+
+function closePeriodDetail() {
+
+    const modal =
+        document.getElementById("periodDetailModal");
+
+    if (modal) {
+
+        modal.classList.remove("show");
+
+    }
+
+}
+
+
+function bindPeriodDetail() {
+
+    if (window.__periodDetailBound) {
+
+        return;
+
+    }
+
+    window.__periodDetailBound = true;
+
+
+    /* row click → drill down */
+
+    const body =
+        document.getElementById("periodTableBody");
+
+    if (body) {
+
+        body.addEventListener("click", event => {
+
+            const row =
+                event.target.closest("[data-period-row]");
+
+            if (!row) {
+
+                return;
+
+            }
+
+            openPeriodDetail(
+                row.dataset.periodRow,
+                row.dataset.key
+            );
+
+        });
+
+    }
+
+
+    /* tabs inside the modal */
+
+    const tabs =
+        document.getElementById("periodDetailTabs");
+
+    if (tabs) {
+
+        tabs.addEventListener("click", event => {
+
+            const button =
+                event.target.closest("[data-detail-kind]");
+
+            if (!button) {
+
+                return;
+
+            }
+
+            periodDetail.kind =
+                button.dataset.detailKind;
+
+            renderPeriodDetail();
+
+        });
+
+    }
+
+
+    /* Esc closes */
+
+    document.addEventListener("keydown", event => {
+
+        if (event.key === "Escape") {
+
+            closePeriodDetail();
+
+        }
 
     });
 
