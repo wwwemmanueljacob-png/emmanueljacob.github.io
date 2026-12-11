@@ -10333,6 +10333,22 @@ body {
   color: #9fb3c8;
 }
 </style>
+
+<style>
+/* =====================================================
+   LONG PAGES: DROP THE OUTER BORDER
+   The tall page panels keep their white surface but no
+   longer draw an outline edge. Inner cards and controls
+   keep their own borders.
+===================================================== */
+
+.main > .dashboard-section,
+.main > .section {
+  border: 0 !important;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.30) !important;
+}
+</style>
 </head>
 
 <body>

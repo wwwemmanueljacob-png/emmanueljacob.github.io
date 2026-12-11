@@ -6263,16 +6263,75 @@ textarea:focus{
       #04121f 100%
     ) !important;
 
-  min-height: calc(100vh - 74px);
+  min-height: 100vh;
 }
 
-/* the page canvas behind the shell */
+/* the page canvas behind the shell — fixed so tall and short
+   sections alike sit on the same navy field */
 #adminApp {
   background: #071a2b;
 }
 
+#adminApp::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      160deg,
+      #0a2136 0%,
+      #071a2b 45%,
+      #04121f 100%
+    );
+  pointer-events: none;
+}
+
 #adminApp .topbar {
   background: #ffffff;
+}
+</style>
+
+<style>
+/* =====================================================
+   LONG PAGES: DROP THE OUTER BORDER
+   The page wrapper and the tall content cards of a long
+   section no longer draw a full border box. Inner cards,
+   tables and buttons keep their gold borders.
+===================================================== */
+
+.section.active,
+.section {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* page header block that opens every section */
+.section.active .section-header {
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-radius: 16px;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(7, 17, 31, 0.96) 0%,
+      rgba(11, 27, 47, 0.96) 100%
+    );
+  margin-bottom: 18px;
+}
+
+/* tall content cards: keep the surface, lose the outline */
+.section .card {
+  border: 0 !important;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* tables still need a defined edge */
+.section .table-wrap,
+.section .card .table-wrap {
+  border: 1px solid rgba(250, 204, 21, 0.55) !important;
 }
 </style>
 </head>
