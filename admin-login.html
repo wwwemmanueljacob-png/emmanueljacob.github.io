@@ -17036,8 +17036,34 @@ function renderActiveLoans(){
             const status =
                 getValue(
                     loan,
-                    "status"
+                    "status",
+                    "loan_status"
                 ) || "ACTIVE";
+
+
+            /*
+              Once a loan has been disbursed the
+              action must disappear for good — the
+              server also refuses a second attempt.
+            */
+
+            const isDisbursed =
+                [
+                    "DISBURSED",
+                    "ACTIVE",
+                    "COMPLETED"
+                ].includes(
+                    String(status)
+                        .trim()
+                        .toUpperCase()
+                ) ||
+                Boolean(
+                    getValue(
+                        loan,
+                        "disbursed",
+                        "disbursed_at"
+                    )
+                );
 
 
             const date =
@@ -17074,13 +17100,17 @@ function renderActiveLoans(){
         View
     </button>
 
-    <button
+    ${
+        isDisbursed
+            ? ""
+            : `<button
         class="small-btn"
         onclick="disburseLoan('${encodeURIComponent(id)}')"
         style="margin-left:6px;"
     >
         💰 Disburse
-    </button>
+    </button>`
+    }
 
 </td>
 
@@ -17125,7 +17155,25 @@ function renderActiveLoans(){
         );
 
 
-        await loadActiveLoans();
+        /*
+          Reload every view that shows loan state so
+          the dashboard cannot fall back to the
+          pre-disbursement numbers.
+        */
+
+        await Promise.allSettled([
+
+            loadActiveLoans(),
+
+            typeof loadStatistics === "function"
+                ? loadStatistics()
+                : Promise.resolve(),
+
+            typeof loadApplications === "function"
+                ? loadApplications()
+                : Promise.resolve()
+
+        ]);
 
 
     }catch(error){
