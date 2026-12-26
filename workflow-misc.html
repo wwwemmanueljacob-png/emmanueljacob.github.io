@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help, Content & Backups — JAY C O B Workflow</title>
+    <link rel="stylesheet" href="workflow.css">
+</head>
+<body>
+    <div id="workflow-app"></div>
+
+    <script src="workflow-app.js"></script>
+    <script>
+        const A = window.WorkflowApp;
+
+        A.boot({
+            activeId: "misc",
+            pageTitle: "Help, Content & Backups",
+            async render() {
+                const [helpRes, contentRes, expenseRes, backupRes] = await Promise.all([
+                    A.api("/admin/workflow/help/messages"),
+                    A.api("/admin/workflow/content"),
+                    A.api("/admin/workflow/expenses"),
+                    A.api("/admin/workflow/backups")
+                ]);
+
+                const help = A.normalizeArray(helpRes, ["messages"]);
+                const content = A.normalizeArray(contentRes, ["content"]);
+                const expenses = A.normalizeArray(expenseRes, ["expenses"]);
+                const backups = A.normalizeArray(backupRes, ["backups"]);
+                const expenseTotal = expenseRes.total || expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+
+                const helpRows = help.map(h => `<tr>
+                    <td>${A.escapeHTML(h.subject)}</td>
+                    <td>${A.escapeHTML(h.requester || "-")}</td>
+                    <td>${A.escapeHTML(h.category || "-")}</td>
+                    <td>${A.badge(h.status)}</td>
+                    <td>${A.formatDate(h.created_at)}</td>
+                    <td><button class="small-btn" onclick="MiscPage.resolve('${A.escapeHTML(h.id)}')">Resolve</button></td>
+                </tr>`).join("") || `<tr><td colspan="6" class="empty">No help messages.</td></tr>`;
+
+                const contentRows = content.map(c => `<tr>
+                    <td>${A.escapeHTML(c.key)}</td>
+                    <td>${A.escapeHTML(c.title || "-")}</td>
+                    <td>${A.escapeHTML(c.section || "-")}</td>
+                    <td>${A.formatDate(c.updated_at)}</td>
+                </tr>`).join("") || `<tr><td colspan="4" class="empty">No content entries.</td></tr>`;
+
+                const expenseRows = expenses.map(e => `<tr>
+                    <td>${A.escapeHTML(e.description)}</td>
+                    <td>${A.formatMoney(e.amount)}</td>
+                    <td>${A.escapeHTML(e.category || "-")}</td>
+                    <td>${A.formatDate(e.expense_date)}</td>
+                </tr>`).join("") || `<tr><td colspan="4" class="empty">No expenses.</td></tr>`;
+
+                const backupRows = backups.map(b => `<tr>
+                    <td>${A.escapeHTML(b.title)}</td>
+                    <td>${A.formatDate(b.updated_at)}</td>
+                </tr>`).join("") || `<tr><td colspan="2" class="empty">No backups.</td></tr>`;
+
+                return `
+                    <div class="section-header">
+                        <div>
+                            <h2>Help, Content & Backups</h2>
+                            <p>Help center, website content studio, expenses and backup snapshots.</p>
+                        </div>
+                        <button class="small-btn btn-primary" onclick="MiscPage.load()">🔄 Refresh</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h3>Help Center Messages</h3></div>
+                        <div class="card-body">
+                            <div class="table-wrap"><table>
+                                <thead><tr><th>Subject</th><th>Requester</th><th>Category</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+                                <tbody>${helpRows}</tbody>
+                            </table></div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top:14px">
+                        <div class="card-header"><h3>Help Request</h3></div>
+                        <div class="card-body">
+                            <form onsubmit="MiscPage.sendHelp(event)">
+                                <div class="form-group"><label>Subject</label><input id="helpSubject" type="text" required></div>
+                                <div class="form-group"><label>Message</label><textarea id="helpMessage" rows="3" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)" required></textarea></div>
+                                <button type="submit" class="primary-btn">Send Message</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top:14px">
+                        <div class="card-header"><h3>Website Content</h3></div>
+                        <div class="card-body">
+                            <div class="table-wrap"><table>
+                                <thead><tr><th>Key</th><th>Title</th><th>Section</th><th>Updated</th></tr></thead>
+                                <tbody>${contentRows}</tbody>
+                            </table></div>
+                            <div style="height:14px"></div>
+                            <form onsubmit="MiscPage.saveContent(event)">
+                                <div class="stats-grid">
+                                    <div class="form-group"><label>Key</label><input id="cKey" type="text" required></div>
+                                    <div class="form-group"><label>Title</label><input id="cTitle" type="text"></div>
+                                </div>
+                                <div class="form-group"><label>Value</label><textarea id="cValue" rows="3" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)"></textarea></div>
+                                <div class="form-group"><label>Section</label><input id="cSection" type="text" placeholder="General"></div>
+                                <button type="submit" class="primary-btn">Save Content</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top:14px">
+                        <div class="card-header"><h3>Expenses (Total: ${A.formatMoney(expenseTotal)})</h3></div>
+                        <div class="card-body">
+                            <div class="table-wrap"><table>
+                                <thead><tr><th>Description</th><th>Amount</th><th>Category</th><th>Date</th></tr></thead>
+                                <tbody>${expenseRows}</tbody>
+                            </table></div>
+                            <div style="height:14px"></div>
+                            <form onsubmit="MiscPage.addExpense(event)">
+                                <div class="stats-grid">
+                                    <div class="form-group"><label>Description</label><input id="eDesc" type="text" required></div>
+                                    <div class="form-group"><label>Amount</label><input id="eAmount" type="number" step="0.01" min="0" required></div>
+                                </div>
+                                <div class="form-group"><label>Category</label><input id="eCat" type="text"></div>
+                                <button type="submit" class="primary-btn">Add Expense</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top:14px">
+                        <div class="card-header"><h3>Backups</h3>
+                            <button class="small-btn btn-primary" onclick="MiscPage.backup()">💾 Create Backup</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-wrap"><table>
+                                <thead><tr><th>Backup</th><th>Created</th></tr></thead>
+                                <tbody>${backupRows}</tbody>
+                            </table></div>
+                        </div>
+                    </div>`;
+            }
+        });
+
+        const MiscPage = {
+            async load() { location.reload(); },
+
+            async resolve(id) {
+                try {
+                    await A.api(`/admin/workflow/help/messages/${encodeURIComponent(id)}/resolve`, { method: "PUT" });
+                    this.load();
+                } catch (error) { alert(error.message); }
+            },
+
+            async sendHelp(event) {
+                event.preventDefault();
+                try {
+                    await A.api("/admin/workflow/help/messages", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            subject: document.getElementById("helpSubject").value,
+                            message: document.getElementById("helpMessage").value
+                        })
+                    });
+                    alert("Help message sent.");
+                    this.load();
+                } catch (error) { alert(error.message); }
+            },
+
+            async saveContent(event) {
+                event.preventDefault();
+                try {
+                    await A.api("/admin/workflow/content", {
+                        method: "PUT",
+                        body: JSON.stringify({
+                            key: document.getElementById("cKey").value,
+                            title: document.getElementById("cTitle").value,
+                            value: document.getElementById("cValue").value,
+                            section: document.getElementById("cSection").value
+                        })
+                    });
+                    alert("Content saved.");
+                    this.load();
+                } catch (error) { alert(error.message); }
+            },
+
+            async addExpense(event) {
+                event.preventDefault();
+                try {
+                    await A.api("/admin/workflow/expenses", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            description: document.getElementById("eDesc").value,
+                            amount: Number(document.getElementById("eAmount").value),
+                            category: document.getElementById("eCat").value
+                        })
+                    });
+                    alert("Expense added.");
+                    this.load();
+                } catch (error) { alert(error.message); }
+            },
+
+            async backup() {
+                if (!confirm("Create a backup snapshot of all loans, applications and payments?")) return;
+                try {
+                    const res = await A.api("/admin/workflow/backups", { method: "POST" });
+                    alert("Backup created: " + (res.backupKey || "success"));
+                    this.load();
+                } catch (error) { alert(error.message); }
+            }
+        };
+        window.MiscPage = MiscPage;
+    </script>
+</body>
+</html>

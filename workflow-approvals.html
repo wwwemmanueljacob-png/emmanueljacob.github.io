@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approvals — JAY C O B Workflow</title>
+    <link rel="stylesheet" href="workflow.css">
+</head>
+<body>
+    <div id="workflow-app"></div>
+
+    <script src="workflow-app.js"></script>
+    <script>
+        const A = window.WorkflowApp;
+
+        A.boot({
+            activeId: "approvals",
+            pageTitle: "Approvals",
+            async render() {
+                const [appsRes, prodRes] = await Promise.all([
+                    A.api("/admin/workflow/applications"),
+                    A.api("/admin/workflow/active-loans/products")
+                ]);
+
+                const applications = A.normalizeArray(appsRes, ["applications"]);
+                const products = A.normalizeArray(prodRes, ["products"]).map(p => p.name || p);
+
+                const counts = {
+                    pending: applications.filter(a => a.status === "Pending").length,
+                    recommended: applications.filter(a => a.status === "Recommended for Approval").length,
+                    approved: applications.filter(a => a.status === "Approved for Disbursement").length,
+                    active: applications.filter(a => a.status === "Active").length
+                };
+
+                let html = `
+                    <div class="section-header">
+                        <div>
+                            <h2>Loan Approvals</h2>
+                            <p>Recommend, approve, reject and manage loan applications through the Milton workflow.</p>
+                        </div>
+                        <button class="small-btn btn-primary" onclick="ApprovalsPage.load()">🔄 Refresh</button>
+                    </div>
+                    <div class="stats-grid">
+                        ${A.stat("PENDING", counts.pending, "📝", "Awaiting review")}
+                        ${A.stat("RECOMMENDED", counts.recommended, "✅", "Ready for approval")}
+                        ${A.stat("APPROVED", counts.approved, "🔑", "Awaiting disbursement")}
+                        ${A.stat("ACTIVE", counts.active, "💳", "Disbursed loans")}
+                    </div>
+                    <div style="height:18px"></div>
+                    <div class="card">
+                        <div class="card-header"><h3>Applications</h3></div>
+                        <div class="card-body">
+                            <div class="table-wrap">
+                                <table>
+                                    <thead><tr>
+                                        <th>Application #</th><th>Client</th><th>Product</th>
+                                        <th>Amount</th><th>Status</th><th>Actions</th>
+                                    </tr></thead>
+                                    <tbody>${
+                                        applications.map(app => {
+                                            const name = [app.first_name, app.last_name].filter(Boolean).join(" ") || app.applicant_name || "-";
+                                            const product = app.loan_product || app.loan_product_at_submission || "-";
+                                            return `<tr>
+                                                <td><strong>${A.escapeHTML(app.application_number || "-")}</strong></td>
+                                                <td>${A.escapeHTML(name)}</td>
+                                                <td>${A.escapeHTML(product)}</td>
+                                                <td>${A.formatMoney(app.amount)}</td>
+                                                <td>${A.badge(app.status)}</td>
+                                                <td>
+                                                    <button class="small-btn" onclick="ApprovalsPage.view('${A.escapeHTML(app.application_number || "")}')">View</button>
+                                                </td>
+                                            </tr>`;
+                                        }).join("") || `<tr><td colspan="6" class="empty">No applications found.</td></tr>`
+                                    }</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="approvalDetail"></div>`;
+
+                return html;
+            }
+        });
+
+        const ApprovalsPage = {
+            async load() {
+                // Re-trigger by reloading the page content via boot's render.
+                location.reload();
+            },
+
+            async view(number) {
+                const detail = document.getElementById("approvalDetail");
+                detail.innerHTML = `<div class="card"><div class="card-body">Loading…</div></div>`;
+
+                try {
+                    const [riskRes, appsRes] = await Promise.all([
+                        A.api(`/admin/workflow/applications/${encodeURIComponent(number)}/risk`),
+                        A.api("/admin/workflow/applications")
+                    ]);
+
+                    const warnings = A.normalizeArray(riskRes, ["warnings"]);
+                    const apps = A.normalizeArray(appsRes, ["applications"]);
+                    const app = apps.find(a => a.application_number === number) || {};
+                    const product = app.loan_product || app.loan_product_at_submission || "-";
+                    const terms = app.approved_loan_terms || {};
+
+                    const warningBlock = warnings.length
+                        ? `<div class="card" style="margin-bottom:14px">
+                               <div class="card-header"><h3>⚠️ Risk Warnings</h3></div>
+                               <div class="card-body">
+                                   ${warnings.map(w => `<div style="margin-bottom:8px;color:#b91c1c">• ${A.escapeHTML(w.message)}</div>`).join("")}
+                               </div>
+                           </div>`
+                        : `<div class="card" style="margin-bottom:14px"><div class="card-body" style="color:#15803d">✅ No risk warnings for this application.</div></div>`;
+
+                    const actions = [];
+                    if (["Pending", "Returned to Agent", "Agent Review"].includes(app.status)) {
+                        actions.push(`<button class="small-btn btn-primary" onclick="ApprovalsPage.recommend('${A.escapeHTML(number)}')">✅ Recommend for Approval</button>`);
+                    }
+                    if (app.status === "Recommended for Approval") {
+                        actions.push(`<button class="small-btn btn-primary" onclick="ApprovalsPage.approve('${A.escapeHTML(number)}')">🔑 Approve for Disbursement</button>`);
+                        actions.push(`<button class="small-btn" onclick="ApprovalsPage.reject('${A.escapeHTML(number)}')">✕ Reject</button>`);
+                    }
+                    if (["Recommended for Approval", "Approved for Disbursement"].includes(app.status)) {
+                        actions.push(`<button class="small-btn" onclick="ApprovalsPage.returnAgent('${A.escapeHTML(number)}')">↩ Return to Agent</button>`);
+                    }
+
+                    detail.innerHTML = `
+                        ${warningBlock}
+                        <div class="card">
+                            <div class="card-header"><h3>${A.escapeHTML(number)} — ${A.escapeHTML(product)}</h3></div>
+                            <div class="card-body">
+                                <div class="stats-grid">
+                                    ${A.stat("CLIENT", [app.first_name, app.last_name].filter(Boolean).join(" ") || app.applicant_name || "-", "👤")}
+                                    ${A.stat("AMOUNT", A.formatMoney(app.amount), "💵")}
+                                    ${A.stat("TERM", (app.duration_months || terms.months || "-") + " months", "📅")}
+                                    ${A.stat("STATUS", app.status, "📋")}
+                                </div>
+                                <div style="height:14px"></div>
+                                <div class="stats-grid">
+                                    ${A.stat("INTEREST RATE", (terms.interestRate || app.interest_rate || 0) + "%", "📈")}
+                                    ${A.stat("PROCESSING FEE", (terms.processingFeeRate || 0) + "%", "💸")}
+                                    ${A.stat("TOTAL PAYABLE", A.formatMoney(terms.totalPayable || 0), "🧾")}
+                                    ${A.stat("INSTALLMENT", A.formatMoney(terms.installment || 0), "📅")}
+                                </div>
+                                <div style="height:16px"></div>
+                                <div style="display:flex;gap:10px;flex-wrap:wrap">${actions.join("") || '<span style="color:#888">No actions available for this status.</span>'}</div>
+                            </div>
+                        </div>`;
+                } catch (error) {
+                    detail.innerHTML = `<div class="card"><div class="card-body">${A.escapeHTML(error.message)}</div></div>`;
+                }
+            },
+
+            async recommend(number) {
+                try {
+                    await A.api(`/admin/workflow/applications/${encodeURIComponent(number)}/recommend`, { method: "PUT" });
+                    this.view(number);
+                } catch (error) { alert(error.message); }
+            },
+
+            async approve(number) {
+                if (!confirm("Approve this application for disbursement?")) return;
+                try {
+                    await A.api(`/admin/workflow/applications/${encodeURIComponent(number)}/approve`, {
+                        method: "PUT",
+                        body: JSON.stringify({ risk_overrides: [] })
+                    });
+                    this.view(number);
+                } catch (error) {
+                    if (error.data?.warnings) {
+                        alert("Risk warnings must be acknowledged. " + (error.data.message || ""));
+                    } else {
+                        alert(error.message);
+                    }
+                }
+            },
+
+            async reject(number) {
+                const reason = prompt("Enter the rejection reason:");
+                if (!reason) return;
+                try {
+                    await A.api(`/admin/workflow/applications/${encodeURIComponent(number)}/reject`, {
+                        method: "PUT",
+                        body: JSON.stringify({ rejection_reason: reason })
+                    });
+                    this.view(number);
+                } catch (error) { alert(error.message); }
+            },
+
+            async returnAgent(number) {
+                try {
+                    await A.api(`/admin/workflow/applications/${encodeURIComponent(number)}/return-to-agent`, {
+                        method: "PUT",
+                        body: JSON.stringify({ notes: "Returned to agent for correction." })
+                    });
+                    this.view(number);
+                } catch (error) { alert(error.message); }
+            }
+        };
+        window.ApprovalsPage = ApprovalsPage;
+    </script>
+</body>
+</html>

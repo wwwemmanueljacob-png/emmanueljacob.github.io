@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disbursement — JAY C O B Workflow</title>
+    <link rel="stylesheet" href="workflow.css">
+</head>
+<body>
+    <div id="workflow-app"></div>
+
+    <script src="workflow-app.js"></script>
+    <script>
+        const A = window.WorkflowApp;
+
+        A.boot({
+            activeId: "disbursement",
+            pageTitle: "Disbursement",
+            async render() {
+                const res = await A.api("/admin/workflow/disbursements");
+                const applications = A.normalizeArray(res, ["applications"]);
+                const cash = res.cash || {};
+
+                const cashCard = `
+                    <div class="card">
+                        <div class="card-header"><h3>💵 Cash Available for Disbursement</h3>
+                            <button class="small-btn" onclick="DisbursementPage.load()">🔄 Refresh</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="stats-grid">
+                                ${A.stat("OPENING", A.formatMoney(cash.opening || 0), "🏦", "Cash on hand")}
+                                ${A.stat("COLLECTIONS", A.formatMoney(cash.collections || 0), "💵", "Payments received")}
+                                ${A.stat("DISBURSED", A.formatMoney(cash.disbursed || 0), "💸", "Active loan principals")}
+                                ${A.stat("EXPENSES", A.formatMoney(cash.expenses || 0), "🧾", "Recorded expenses")}
+                            </div>
+                            <div style="height:14px"></div>
+                            <div class="card" style="background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.3)">
+                                <div class="card-body" style="display:flex;justify-content:space-between;align-items:center">
+                                    <strong>Available Cash</strong>
+                                    <span style="font-size:1.4em;color:#facc15">${A.formatMoney(cash.available || 0)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+
+                const table = `
+                    <div class="card" style="margin-top:14px">
+                        <div class="card-header"><h3>Approved Applications — Ready to Disburse</h3></div>
+                        <div class="card-body">
+                            <div class="table-wrap">
+                                <table>
+                                    <thead><tr>
+                                        <th>Application #</th><th>Client</th><th>Product</th>
+                                        <th>Amount</th><th>Approved</th><th>Action</th>
+                                    </tr></thead>
+                                    <tbody>${
+                                        applications.map(app => {
+                                            const name = [app.first_name, app.last_name].filter(Boolean).join(" ") || app.applicant_name || "-";
+                                            return `<tr>
+                                                <td><strong>${A.escapeHTML(app.application_number || "-")}</strong></td>
+                                                <td>${A.escapeHTML(name)}</td>
+                                                <td>${A.escapeHTML(app.disbursed_loan_product || app.loan_product || "-")}</td>
+                                                <td>${A.formatMoney(app.amount)}</td>
+                                                <td>${A.formatDate(app.approved_date)}</td>
+                                                <td><button class="small-btn btn-primary" onclick="DisbursementPage.open('${A.escapeHTML(app.application_number || "")}')">Disburse</button></td>
+                                            </tr>`;
+                                        }).join("") || `<tr><td colspan="6" class="empty">No applications awaiting disbursement.</td></tr>`
+                                    }</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>`;
+
+                const cashForm = `
+                    <div class="card" style="margin-top:14px">
+                        <div class="card-header"><h3>Update Opening Cash Position</h3></div>
+                        <div class="card-body">
+                            <form onsubmit="DisbursementPage.saveCash(event)">
+                                <div class="form-group">
+                                    <label>Amount (MWK)</label>
+                                    <input id="cashAmount" type="number" min="0" step="0.01" placeholder="Enter opening cash" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Note</label>
+                                    <input id="cashNote" type="text" placeholder="Optional note">
+                                </div>
+                                <button type="submit" class="primary-btn">Save Cash Position</button>
+                            </form>
+                        </div>
+                    </div>`;
+
+                return `
+                    <div class="section-header">
+                        <div>
+                            <h2>Loan Disbursement</h2>
+                            <p>Disburse approved applications with a cash-availability check and Mobile Money reference.</p>
+                        </div>
+                    </div>
+                    ${cashCard}
+                    ${table}
+                    ${cashForm}
+                    <div id="disbursementModal"></div>`;
+            }
+        });
+
+        const DisbursementPage = {
+            load() { location.reload(); },
+
+            async open(number) {
+                const modal = document.getElementById("disbursementModal");
+                modal.innerHTML = `<div class="card"><div class="card-body">Loading…</div></div>`;
+
+                try {
+                    const res = await A.api(`/admin/workflow/disbursements/${encodeURIComponent(number)}`);
+                    const app = res.application || {};
+                    const cash = res.cash || {};
+                    const contract = res.contract || {};
+                    const name = [app.first_name, app.last_name].filter(Boolean).join(" ") || app.applicant_name || "-";
+
+                    modal.innerHTML = `
+                        <div class="card">
+                            <div class="card-header"><h3>Disburse — ${A.escapeHTML(number)}</h3>
+                                <button class="small-btn" onclick="document.getElementById('disbursementModal').innerHTML=''">✕ Close</button>
+                            </div>
+                            <div class="card-body">
+                                <div class="stats-grid">
+                                    ${A.stat("CLIENT", name, "👤")}
+                                    ${A.stat("AMOUNT", A.formatMoney(app.amount), "💵")}
+                                    ${A.stat("INSTALLMENT", A.formatMoney(contract.installment || 0), "📅")}
+                                    ${A.stat("AVAILABLE CASH", A.formatMoney(cash.available || 0), "🏦")}
+                                </div>
+                                <div style="height:14px"></div>
+                                <form onsubmit="DisbursementPage.disburse(event, '${A.escapeHTML(number)}')">
+                                    <div class="form-group">
+                                        <label>Mobile Money Reference (required)</label>
+                                        <input id="mmRef" type="text" placeholder="e.g. MM-12345678" required>
+                                    </div>
+                                    <button type="submit" class="primary-btn">Confirm Disbursement</button>
+                                </form>
+                            </div>
+                        </div>`;
+                } catch (error) {
+                    modal.innerHTML = `<div class="card"><div class="card-body">${A.escapeHTML(error.message)}</div></div>`;
+                }
+            },
+
+            async disburse(event, number) {
+                event.preventDefault();
+                const mmRef = document.getElementById("mmRef").value;
+                try {
+                    const res = await A.api(`/admin/workflow/disbursements/${encodeURIComponent(number)}/disburse`, {
+                        method: "PUT",
+                        body: JSON.stringify({ mm_reference: mmRef })
+                    });
+                    alert("Loan disbursed successfully. Loan #: " + (res.loan?.loan_number || res.loan?.id || "-"));
+                    document.getElementById("disbursementModal").innerHTML = "";
+                    this.load();
+                } catch (error) {
+                    alert(error.message);
+                }
+            },
+
+            async saveCash(event) {
+                event.preventDefault();
+                const amount = document.getElementById("cashAmount").value;
+                const note = document.getElementById("cashNote").value;
+                try {
+                    await A.api("/admin/workflow/cash/position", {
+                        method: "PUT",
+                        body: JSON.stringify({ type: "OPENING", amount: Number(amount), note })
+                    });
+                    alert("Cash position updated.");
+                    this.load();
+                } catch (error) {
+                    alert(error.message);
+                }
+            }
+        };
+        window.DisbursementPage = DisbursementPage;
+    </script>
+</body>
+</html>

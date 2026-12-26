@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Defaulted Clients — JAY C O B Workflow</title>
+    <link rel="stylesheet" href="workflow.css">
+</head>
+<body>
+    <div id="workflow-app"></div>
+
+    <script src="workflow-app.js"></script>
+    <script>
+        const A = window.WorkflowApp;
+
+        A.boot({
+            activeId: "defaulted",
+            pageTitle: "Defaulted Clients",
+            async render() {
+                const res = await A.api("/admin/workflow/defaulted-clients");
+                const clients = A.normalizeArray(res, ["clients"]);
+
+                const table = `
+                    <div class="card" style="margin-top:14px">
+                        <div class="card-header"><h3>Defaulted Client Registry</h3>
+                            <button class="small-btn btn-primary" onclick="DefaultedPage.load()">🔄 Refresh</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-wrap"><table>
+                                <thead><tr>
+                                    <th>Name</th><th>Phone</th><th>District</th>
+                                    <th>Default Amount</th><th>Defaulted</th><th>Action</th>
+                                </tr></thead>
+                                <tbody id="clientsTbody">
+                                    ${clients.map(c => `<tr>
+                                        <td>${A.escapeHTML(c.customer_name || [c.first_name, c.last_name].filter(Boolean).join(" ") || "-")}</td>
+                                        <td>${A.escapeHTML(c.phone || "-")}</td>
+                                        <td>${A.escapeHTML(c.district || "-")}</td>
+                                        <td>${A.formatMoney(c.default_amount || 0)}</td>
+                                        <td>${A.formatDate(c.defaulted_date)}</td>
+                                        <td><button class="small-btn" onclick="DefaultedPage.remove('${A.escapeHTML(c.id)}')">Delete</button></td>
+                                    </tr>`).join("") || `<tr><td colspan="6" class="empty">No defaulted clients registered.</td></tr>`}
+                                </tbody>
+                            </table></div>
+                        </div>
+                    </div>`;
+
+                const matchForm = `
+                    <div class="card" style="margin-top:14px">
+                        <div class="card-header"><h3>Check for Defaulted Match</h3></div>
+                        <div class="card-body">
+                            <form onsubmit="DefaultedPage.checkMatch(event)">
+                                <div class="stats-grid">
+                                    <div class="form-group"><label>First Name</label><input id="mFirst" type="text"></div>
+                                    <div class="form-group"><label>Last Name</label><input id="mLast" type="text"></div>
+                                </div>
+                                <div class="stats-grid">
+                                    <div class="form-group"><label>Phone</label><input id="mPhone" type="text"></div>
+                                    <div class="form-group"><label>District</label><input id="mDistrict" type="text"></div>
+                                </div>
+                                <button type="submit" class="primary-btn">Check Match</button>
+                            </form>
+                            <div id="matchResult" style="margin-top:12px"></div>
+                        </div>
+                    </div>`;
+
+                const addForm = `
+                    <div class="card" style="margin-top:14px">
+                        <div class="card-header"><h3>Add Defaulted Client</h3></div>
+                        <div class="card-body">
+                            <form onsubmit="DefaultedPage.add(event)">
+                                <div class="stats-grid">
+                                    <div class="form-group"><label>First Name</label><input id="dFirst" type="text" required></div>
+                                    <div class="form-group"><label>Last Name</label><input id="dLast" type="text" required></div>
+                                </div>
+                                <div class="stats-grid">
+                                    <div class="form-group"><label>Phone</label><input id="dPhone" type="text"></div>
+                                    <div class="form-group"><label>District</label><input id="dDistrict" type="text"></div>
+                                </div>
+                                <div class="stats-grid">
+                                    <div class="form-group"><label>Default Amount (MWK)</label><input id="dAmount" type="number" step="0.01" min="0"></div>
+                                    <div class="form-group"><label>Loan Number</label><input id="dLoan" type="text"></div>
+                                </div>
+                                <button type="submit" class="primary-btn">Add to Registry</button>
+                            </form>
+                        </div>
+                    </div>`;
+
+                return `
+                    <div class="section-header">
+                        <div>
+                            <h2>Defaulted Clients</h2>
+                            <p>Maintain the defaulted-client registry used to flag risky new applications.</p>
+                        </div>
+                    </div>
+                    ${table}
+                    ${matchForm}
+                    ${addForm}`;
+            }
+        });
+
+        const DefaultedPage = {
+            async load() { location.reload(); },
+
+            async checkMatch(event) {
+                event.preventDefault();
+                const params = new URLSearchParams({
+                    first_name: document.getElementById("mFirst").value,
+                    last_name: document.getElementById("mLast").value,
+                    phone: document.getElementById("mPhone").value,
+                    district: document.getElementById("mDistrict").value
+                });
+                const result = document.getElementById("matchResult");
+                result.innerHTML = "Checking…";
+                try {
+                    const res = await A.api("/admin/workflow/defaulted-clients/check?" + params.toString());
+                    const matches = A.normalizeArray(res, ["matches"]);
+                    result.innerHTML = matches.length
+                        ? `<div style="color:#b91c1c"><strong>${matches.length} match(es) found:</strong><ul>${matches.map(m => `<li>${A.escapeHTML(m.customer_name || m.first_name || "-")} — ${A.formatMoney(m.default_amount || 0)}</li>`).join("")}</ul></div>`
+                        : `<div style="color:#15803d">✅ No defaulted-client match found.</div>`;
+                } catch (error) {
+                    result.innerHTML = `<p style="color:#b91c1c">${A.escapeHTML(error.message)}</p>`;
+                }
+            },
+
+            async add(event) {
+                event.preventDefault();
+                try {
+                    await A.api("/admin/workflow/defaulted-clients", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            first_name: document.getElementById("dFirst").value,
+                            last_name: document.getElementById("dLast").value,
+                            phone: document.getElementById("dPhone").value,
+                            district: document.getElementById("dDistrict").value,
+                            default_amount: Number(document.getElementById("dAmount").value || 0),
+                            defaulted_loan_number: document.getElementById("dLoan").value
+                        })
+                    });
+                    alert("Defaulted client added.");
+                    this.load();
+                } catch (error) { alert(error.message); }
+            },
+
+            async remove(id) {
+                if (!confirm("Delete this defaulted client record?")) return;
+                try {
+                    await A.api(`/admin/workflow/defaulted-clients/${encodeURIComponent(id)}`, { method: "DELETE" });
+                    alert("Defaulted client deleted.");
+                    this.load();
+                } catch (error) { alert(error.message); }
+            }
+        };
+        window.DefaultedPage = DefaultedPage;
+    </script>
+</body>
+</html>

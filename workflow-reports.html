@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics — JAY C O B Workflow</title>
+    <link rel="stylesheet" href="workflow.css">
+</head>
+<body>
+    <div id="workflow-app"></div>
+
+    <script src="workflow-app.js"></script>
+    <script>
+        const A = window.WorkflowApp;
+
+        A.boot({
+            activeId: "reports",
+            pageTitle: "Reports & Analytics",
+            async render() {
+                const [statsRes, metricsRes, monthlyRes, weeklyRes, histRes] = await Promise.all([
+                    A.api("/admin/workflow/reports/statistics"),
+                    A.api("/admin/workflow/reports/metrics"),
+                    A.api("/admin/workflow/reports/monthly"),
+                    A.api("/admin/workflow/reports/weekly"),
+                    A.api("/admin/workflow/reports/statistics/history")
+                ]);
+
+                const stats = statsRes.statistics || {};
+                const metrics = metricsRes.metrics || {};
+                const monthly = monthlyRes.report || {};
+                const weekly = weeklyRes.report || {};
+                const history = A.normalizeArray(histRes, ["history"]);
+
+                const byProduct = stats.by_product || {};
+                const productRows = Object.entries(byProduct).map(([product, d]) => `<tr>
+                    <td>${A.escapeHTML(product)}</td>
+                    <td>${d.count}</td>
+                    <td>${A.formatMoney(d.principal)}</td>
+                    <td>${A.formatMoney(d.outstanding)}</td>
+                </tr>`).join("") || `<tr><td colspan="4" class="empty">No product data.</td></tr>`;
+
+                const histRows = history.slice(0, 12).map(h => `<tr>
+                    <td>${A.escapeHTML(h.period)}</td>
+                    <td>${h.total_loans || 0}</td>
+                    <td>${h.active_loans || 0}</td>
+                    <td>${A.formatMoney(h.total_disbursed || 0)}</td>
+                    <td>${A.formatMoney(h.total_collections || 0)}</td>
+                </tr>`).join("") || `<tr><td colspan="5" class="empty">No history records.</td></tr>`;
+
+                return `
+                    <div class="section-header">
+                        <div>
+                            <h2>Reports & Analytics</h2>
+                            <p>Business statistics, cumulative metrics and period reports.</p>
+                        </div>
+                        <button class="small-btn btn-primary" onclick="ReportsPage.load()">🔄 Refresh</button>
+                    </div>
+
+                    <div class="stats-grid">
+                        ${A.stat("TOTAL LOANS", stats.total_loans || 0, "📋", "All loans")}
+                        ${A.stat("ACTIVE", stats.active_loans || 0, "💳", "Active loans")}
+                        ${A.stat("CLOSED", stats.closed_loans || 0, "✓", "Closed loans")}
+                        ${A.stat("DEFAULTED", stats.defaulted_loans || 0, "⚠️", "Defaulted loans")}
+                    </div>
+                    <div style="height:14px"></div>
+                    <div class="stats-grid">
+                        ${A.stat("DISBURSED", A.formatMoney(stats.total_disbursed || 0), "💸", "Total principal")}
+                        ${A.stat("OUTSTANDING", A.formatMoney(stats.total_outstanding || 0), "⏳", "Active balance")}
+                        ${A.stat("COLLECTIONS", A.formatMoney(stats.total_collections || 0), "💵", "Payments received")}
+                        ${A.stat("PENDING DISBURSEMENT", stats.approved_pending_disbursement || 0, "🔑", "Approved")}
+                    </div>
+
+                    <div style="height:14px"></div>
+                    <div class="card">
+                        <div class="card-header"><h3>Active Loans by Product</h3></div>
+                        <div class="card-body">
+                            <div class="table-wrap"><table>
+                                <thead><tr><th>Product</th><th>Loans</th><th>Principal</th><th>Outstanding</th></tr></thead>
+                                <tbody>${productRows}</tbody>
+                            </table></div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top:14px">
+                        <div class="card-header"><h3>Cumulative Metrics</h3></div>
+                        <div class="card-body">
+                            <div class="stats-grid">
+                                ${A.stat("LOAN VALUE", A.formatMoney(metrics.total_loan_value || 0), "💵")}
+                                ${A.stat("OUTSTANDING", A.formatMoney(metrics.total_outstanding || 0), "⏳")}
+                                ${A.stat("INTEREST", A.formatMoney(metrics.total_interest || 0), "📈")}
+                                ${A.stat("FEES", A.formatMoney(metrics.total_fees || 0), "🧾")}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid" style="margin-top:14px">
+                        ${A.stat("MONTHLY COLLECTIONS", A.formatMoney(monthly.collections || 0), "📅", monthly.period || "This month")}
+                        ${A.stat("MONTHLY DIBURSED", A.formatMoney(monthly.disbursed || 0), "💸", monthly.period || "This month")}
+                        ${A.stat("WEEKLY COLLECTIONS", A.formatMoney(weekly.collections || 0), "📆", weekly.period || "This week")}
+                    </div>
+
+                    <div class="card" style="margin-top:14px">
+                        <div class="card-header"><h3>Statistics History</h3></div>
+                        <div class="card-body">
+                            <div class="table-wrap"><table>
+                                <thead><tr><th>Period</th><th>Total Loans</th><th>Active</th><th>Disbursed</th><th>Collections</th></tr></thead>
+                                <tbody>${histRows}</tbody>
+                            </table></div>
+                        </div>
+                    </div>`;
+            }
+        });
+
+        const ReportsPage = {
+            async load() { location.reload(); },
+        };
+        window.ReportsPage = ReportsPage;
+    </script>
+</body>
+</html>

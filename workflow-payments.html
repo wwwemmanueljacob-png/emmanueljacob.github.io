@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payments & Schedules — JAY C O B Workflow</title>
+    <link rel="stylesheet" href="workflow.css">
+</head>
+<body>
+    <div id="workflow-app"></div>
+
+    <script src="workflow-app.js"></script>
+    <script>
+        const A = window.WorkflowApp;
+        let activeLoanId = null;
+
+        A.boot({
+            activeId: "payments",
+            pageTitle: "Payments & Schedules",
+            async render() {
+                const res = await A.api("/admin/workflow/active-loans");
+                const loans = A.normalizeArray(res, ["loans"]).map(l => ({
+                    id: l.id,
+                    label: `${l.loan_number || l.id} — ${l.customer_name || l.application?.applicant_name || "Client"}`
+                }));
+
+                const options = loans.map(l => `<option value="${A.escapeHTML(l.id)}">${A.escapeHTML(l.label)}</option>`).join("");
+
+                return `
+                    <div class="section-header">
+                        <div>
+                            <h2>Payments & Schedules</h2>
+                            <p>View repayment schedules, preview payment allocations and record payments.</p>
+                        </div>
+                        <button class="small-btn btn-primary" onclick="PaymentsPage.load()">🔄 Refresh</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>Select Loan</h3></div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Active Loan</label>
+                                <select id="loanSelect" onchange="PaymentsPage.selectLoan(this.value)">
+                                    <option value="">— Select a loan —</option>
+                                    ${options}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="paymentsContent"></div>`;
+            }
+        });
+
+        const PaymentsPage = {
+            async load() { location.reload(); },
+
+            async selectLoan(loanId) {
+                activeLoanId = loanId;
+                const content = document.getElementById("paymentsContent");
+                content.innerHTML = `<div class="card"><div class="card-body">Loading…</div></div>`;
+                if (!loanId) { content.innerHTML = ""; return; }
+
+                try {
+                    const [scheduleRes, paymentsRes] = await Promise.all([
+                        A.api(`/admin/workflow/loans/${encodeURIComponent(loanId)}/schedule`),
+                        A.api(`/admin/workflow/loans/${encodeURIComponent(loanId)}/payments`)
+                    ]);
+                    const schedule = A.normalizeArray(scheduleRes, ["schedule"]) || scheduleRes.schedule || [];
+                    const payments = A.normalizeArray(paymentsRes, ["payments"]);
+
+                    const scheduleRows = schedule.map(row => `<tr>
+                        <td>${row.installment_number}</td>
+                        <td>${A.formatDate(row.due_date)}</td>
+                        <td>${A.formatMoney(row.principal_amount || 0)}</td>
+                        <td>${A.formatMoney(row.interest_amount || 0)}</td>
+                        <td>${A.formatMoney(row.fee_amount || 0)}</td>
+                        <td>${A.formatMoney(row.amount_due || 0)}</td>
+                        <td>${A.formatMoney(row.amount_paid || 0)}</td>
+                        <td>${A.formatMoney(row.balance || 0)}</td>
+                        <td>${A.badge(row.status)}</td>
+                    </tr>`).join("");
+
+                    const paymentsRows = payments.map(p => `<tr>
+                        <td>${A.formatDate(p.payment_date)}</td>
+                        <td>${A.formatMoney(p.amount)}</td>
+                        <td>${A.escapeHTML(p.payment_method || "-")}</td>
+                        <td>${A.escapeHTML(p.payment_reference || "-")}</td>
+                    </tr>`).join("");
+
+                    content.innerHTML = `
+                        <div class="card" style="margin-top:14px">
+                            <div class="card-header"><h3>Repayment Schedule</h3></div>
+                            <div class="card-body">
+                                <div class="table-wrap"><table>
+                                    <thead><tr>
+                                        <th>#</th><th>Due</th><th>Principal</th><th>Interest</th>
+                                        <th>Fee</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th>
+                                    </tr></thead>
+                                    <tbody>${scheduleRows || `<tr><td colspan="9" class="empty">No schedule.</td></tr>`}</tbody>
+                                </table></div>
+                            </div>
+                        </div>
+                        <div class="card" style="margin-top:14px">
+                            <div class="card-header"><h3>Record Payment</h3></div>
+                            <div class="card-body">
+                                <form onsubmit="PaymentsPage.record(event)">
+                                    <div class="form-group">
+                                        <label>Amount (MWK)</label>
+                                        <input id="payAmount" type="number" min="0" step="0.01" placeholder="Payment amount" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Method</label>
+                                        <select id="payMethod">
+                                            <option value="Cash">Cash</option>
+                                            <option value="Mobile Money">Mobile Money</option>
+                                            <option value="Bank">Bank</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Reference</label>
+                                        <input id="payRef" type="text" placeholder="Optional reference">
+                                    </div>
+                                    <button type="button" class="small-btn" onclick="PaymentsPage.preview()">Preview Allocation</button>
+                                    <button type="submit" class="primary-btn">Record Payment</button>
+                                </form>
+                                <div id="allocationPreview" style="margin-top:12px"></div>
+                            </div>
+                        </div>
+                        <div class="card" style="margin-top:14px">
+                            <div class="card-header"><h3>Payment History</h3></div>
+                            <div class="card-body">
+                                <div class="table-wrap"><table>
+                                    <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead>
+                                    <tbody>${paymentsRows || `<tr><td colspan="4" class="empty">No payments recorded.</td></tr>`}</tbody>
+                                </table></div>
+                            </div>
+                        </div>`;
+                } catch (error) {
+                    content.innerHTML = `<div class="card"><div class="card-body">${A.escapeHTML(error.message)}</div></div>`;
+                }
+            },
+
+            async preview() {
+                const amount = document.getElementById("payAmount").value;
+                if (!amount) return;
+                const preview = document.getElementById("allocationPreview");
+                preview.innerHTML = "Loading…";
+                try {
+                    const res = await A.api(`/admin/workflow/loans/${encodeURIComponent(activeLoanId)}/payment-allocation?amount=${encodeURIComponent(amount)}`);
+                    const rows = (res.allocations || []).map(a => `<tr>
+                        <td>${a.number}</td>
+                        <td>${A.formatDate(a.due_date)}</td>
+                        <td>${A.formatMoney(a.outstanding)}</td>
+                        <td>${A.formatMoney(a.allocated)}</td>
+                    </tr>`).join("");
+                    preview.innerHTML = `
+                        <div class="table-wrap"><table>
+                            <thead><tr><th>#</th><th>Due</th><th>Outstanding</th><th>Allocated</th></tr></thead>
+                            <tbody>${rows || `<tr><td colspan="4" class="empty">No allocation.</td></tr>`}</tbody>
+                        </table></div>
+                        <div style="margin-top:8px;color:#888">Carry-forward: ${A.formatMoney(res.carryForward || 0)} · ${res.fullyPaid ? "Fully paid" : "Partial payment"}</div>`;
+                } catch (error) {
+                    preview.innerHTML = `<p style="color:#b91c1c">${A.escapeHTML(error.message)}</p>`;
+                }
+            },
+
+            async record(event) {
+                event.preventDefault();
+                const amount = document.getElementById("payAmount").value;
+                const method = document.getElementById("payMethod").value;
+                const reference = document.getElementById("payRef").value;
+                try {
+                    await A.api(`/admin/workflow/loans/${encodeURIComponent(activeLoanId)}/payments`, {
+                        method: "POST",
+                        body: JSON.stringify({ amount: Number(amount), method, reference })
+                    });
+                    alert("Payment recorded successfully.");
+                    this.selectLoan(activeLoanId);
+                } catch (error) { alert(error.message); }
+            }
+        };
+        window.PaymentsPage = PaymentsPage;
+    </script>
+</body>
+</html>
